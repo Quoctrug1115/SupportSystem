@@ -46,6 +46,7 @@ class Texts {
   /// Codes that are missing here keep the text from the API.
   String problem(Object? error) => switch (error) {
     ApiError(code: 'offline') => 'The server cannot be reached. Check the connection, then try again.',
+    ApiError(code: 'certificate') => 'This is a different server, or it has a new certificate. On the sign-in page, choose Change and compare the code again.',
     ApiError(code: 'wrong_login') => 'Wrong username or password.',
     ApiError(code: 'signed_out') => 'Your session has ended. Please sign in again.',
     ApiError(:final detail) when detail.isNotEmpty => detail,
@@ -105,6 +106,11 @@ class Texts {
   String get serverTitle => 'Server address';
   String get serverHelp => 'Use https. Only localhost may use http, for a phone connected by USB.';
   String get serverUnsafe => 'This address does not start with https.';
+  String get encrypted => 'Encrypted';
+  String isEncrypted(bool yes) => yes ? 'Yes, https' : 'No, USB cable only';
+  String get certificateTitle => 'Compare the code';
+  String get certificateText => 'In the web app, on the computer that runs MessageSafe, open the page Privacy. Continue only if it shows this code:';
+  String get certificateSame => 'It is the same';
   String get save => 'Save';
 
   // Home
