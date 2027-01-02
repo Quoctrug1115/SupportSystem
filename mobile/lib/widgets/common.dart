@@ -1,6 +1,8 @@
 /// Small building blocks shared by every screen.
 library;
 
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -129,6 +131,47 @@ class Section extends StatelessWidget {
   }
 }
 
+/// Numbers with their names, next to each other. With large text or on a narrow screen, where the longest word of a
+/// name would be cut in two, there are only two in a row.
+class NumberTiles extends StatelessWidget {
+  const NumberTiles({required this.names, required this.tile, this.spacing = 0, this.padding = 0, super.key});
+  final List<String> names;
+  final Widget Function(int index) tile;
+  final double spacing;
+  final double padding; // the empty space inside a tile, left and right together
+
+  @override
+  Widget build(BuildContext context) {
+    var word = 0.0;
+    for (final name in names) {
+      final text = TextPainter(
+        text: TextSpan(text: name, style: Theme.of(context).textTheme.bodySmall),
+        textDirection: TextDirection.ltr,
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      word = max(word, text.minIntrinsicWidth);
+      text.dispose();
+    }
+    return LayoutBuilder(
+      builder: (context, box) {
+        final all = names.length;
+        final inRow = (box.maxWidth - spacing * (all - 1)) / all - padding > word ? all : 2;
+        return Column(
+          spacing: 8,
+          children: [
+            for (var first = 0; first < all; first += inRow)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: spacing,
+                children: [for (var i = first; i < first + inRow; i++) Expanded(child: tile(i))],
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
 /// A short word on a colored background, such as "High" or "Warning".
 class Tag extends StatelessWidget {
   const Tag(this.text, {required this.color, required this.tint, this.icon, super.key});
@@ -151,7 +194,7 @@ class Tag extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[Icon(icon, size: 15, color: color), const SizedBox(width: 5)],
-          Text(text, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color)),
+          Flexible(child: Text(text, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: color))),
         ],
       ),
     );
@@ -184,7 +227,7 @@ class MessageRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(children: [Text(id, style: style.titleSmall), if (tag != null) ...[const SizedBox(width: 8), tag!]]),
+                  Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [Text(id, style: style.titleSmall), ?tag]),
                   Text('${context.t.level(level)} / $status', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: level.color)),
                   Text(
                     text ?? context.t.clearedShort,
@@ -224,6 +267,29 @@ class RowBox extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One choice from a list. Each option has its value and its name.
+class Picker<T> extends StatelessWidget {
+  const Picker({required this.label, required this.value, required this.options, required this.onChanged, this.fillColor, super.key});
+  final String label;
+  final T value;
+  final Map<T, String> options;
+  final ValueChanged<T?>? onChanged;
+  final Color? fillColor;
+
+  @override
+  Widget build(BuildContext context) => DropdownButtonFormField<T>(
+    initialValue: value,
+    isExpanded: true,
+    style: Theme.of(context).textTheme.bodyLarge,
+    decoration: InputDecoration(labelText: label, fillColor: fillColor),
+    itemHeight: null, // a long name takes two lines in the open list
+    items: [for (final MapEntry(:key, value: name) in options.entries) DropdownMenuItem(value: key, child: Text(name))],
+    // The closed field has one line. A name that is too long for it gets smaller, so it is never cut.
+    selectedItemBuilder: (_) => [for (final name in options.values) FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(name))],
+    onChanged: onChanged,
+  );
 }
 
 /// Keeps a text field apart for screen readers. Without it, they read the whole box around it as the field.
