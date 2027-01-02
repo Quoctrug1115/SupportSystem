@@ -1,8 +1,10 @@
 import csv
 import io
+import json
 
 import pytest
 
+from messagesafe.rules import RULES_VERSION
 from messagesafe.samples import load_samples
 
 SCAM = "URGENT! You won a £1000 prize. Call 09061701461 now"
@@ -15,6 +17,40 @@ def test_saved_result_equals_what_the_user_saw(viewer):
         assert (saved["spam"]["score"], saved["spam"]["level"], saved["spam"]["scores"]) == (seen["spam"]["score"], seen["spam"]["level"], seen["spam"]["scores"])
         assert [s["id"] for s in saved["warnings"]["signs"]] == [s["id"] for s in seen["warnings"]["signs"]]
         assert saved["recommendation"] == seen["recommendation"]
+
+
+def test_masking_moves_the_marked_words_but_changes_no_result(viewer):
+    message = "😀 URGENT! Your password is hunter2 and your code is 839-201. You won a £1000 prize, call 09061701461 now"
+    seen = viewer.ok("POST", "/analyze", json={"text": message})
+    case = viewer.ok("POST", "/cases", json={"text": message})
+    saved = case["analysis"]
+    assert case["text"] == "😀 URGENT! Your password is [PASSWORD] and your code is [CODE]. You won a £1000 prize, call [PHONE] now"
+    assert all(saved["spam"][k] == seen["spam"][k] for k in ("score", "probability", "level", "scores"))
+
+    def marked(analysis, spans):
+        units = analysis["text"].encode("utf-16-le")
+        return [units[2 * x["start"] : 2 * x["end"]].decode("utf-16-le") for x in spans]
+
+    signs = {s["id"]: marked(saved, s["spans"]) for s in saved["warnings"]["signs"]}
+    assert signs == {s["id"]: marked(seen, s["spans"]) for s in seen["warnings"]["signs"]} and signs["prize"] == ["won a £1000 prize"]
+    for phrase in saved["spam"]["phrases"]:
+        assert all(words.lower().replace(",", "").replace("£1000", "[money]") == phrase["text"] for words in marked(saved, phrase["spans"]))
+
+
+def test_a_hidden_password_is_not_stored_as_a_phrase(viewer):
+    """"claim" is a strong spam word, so the explanation of the message shows it. The saved case must not."""
+    message = "URGENT! You won a £1000 prize. Password: claim"
+    assert "claim" in [p["text"] for p in viewer.ok("POST", "/analyze", json={"text": message})["spam"]["phrases"]]
+    case = viewer.ok("POST", "/cases", json={"text": message})
+    assert case["text"].endswith("Password: [PASSWORD]") and "claim" not in json.dumps(case)
+
+
+def test_a_note_may_get_longer_when_its_details_are_masked(viewer, analyst):
+    note = "pin: 12345 " * 45  # 495 characters, the apps allow 500
+    case = viewer.ok("POST", "/cases", json={"text": "Hello there", "note": note})
+    assert len(case["note"]) > 500 and "12345" not in case["note"]
+    assert viewer.ok("PATCH", f"/cases/{case['id']}", json={"note": case["note"]})["note"] == case["note"]  # saved again, unchanged
+    assert analyst.ok("POST", "/runs", json={"note": note})["note"] == case["note"]
 
 
 def test_explanation_adds_up_to_the_score(viewer):
@@ -41,11 +77,11 @@ def test_demo_scenarios(viewer):
 
 def test_a_case_keeps_its_result_when_the_rules_change(viewer, admin):
     before = viewer.ok("POST", "/cases", json={"text": SCAM})
-    admin.ok("PUT", "/rules", json={"based_on": "v1", "rules": {"prize": {"enabled": False, "weight": 3}}, "note": "test"})
+    admin.ok("PUT", "/rules", json={"based_on": RULES_VERSION, "rules": {"prize": {"enabled": False, "weight": 3}}, "note": "test"})
     assert viewer.ok("GET", f"/cases/{before['id']}") == before
     after = viewer.ok("POST", "/cases", json={"text": SCAM})
-    assert before["warned"] and before["analysis"]["versions"]["ruleset_version"] == "v1"
-    assert not after["warned"] and after["analysis"]["versions"]["ruleset_version"] == "v1-r2"
+    assert before["warned"] and before["analysis"]["versions"]["ruleset_version"] == RULES_VERSION
+    assert not after["warned"] and after["analysis"]["versions"]["ruleset_version"] == f"{RULES_VERSION}-r2"
 
 
 def test_saving_a_message_from_a_run_uses_the_settings_of_that_run(analyst):
