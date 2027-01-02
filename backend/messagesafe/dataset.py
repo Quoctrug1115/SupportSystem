@@ -117,7 +117,7 @@ def build() -> dict:
     columns = ["msg_id", "label", "text", "norm", "cluster_id", "split"]
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     messages[columns].to_parquet(PROCESSED_DIR / f"{DATASET_VERSION}.parquet", index=False)
-    (PROCESSED_DIR / f"{DATASET_VERSION}.manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
+    (PROCESSED_DIR / f"{DATASET_VERSION}.manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     write_simulation_pool(messages[messages["split"] == "validation"])
     return manifest
 
@@ -125,7 +125,7 @@ def build() -> dict:
 def write_simulation_pool(validation: pd.DataFrame) -> None:
     """Masked validation messages for the API, which runs its simulations without pandas."""
     rows = [json.dumps({"msg_id": r.msg_id, "label": r.label, "text": redact(r.text)}, ensure_ascii=False) for r in validation.itertuples()]
-    (PROCESSED_DIR / "simulation_pool.json").write_text("[\n" + ",\n".join(rows) + "\n]\n")
+    (PROCESSED_DIR / "simulation_pool.json").write_text("[\n" + ",\n".join(rows) + "\n]\n", encoding="utf-8")
 
 
 def load_processed() -> pd.DataFrame:
