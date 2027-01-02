@@ -9,9 +9,8 @@ os.environ.update(POSTGRES_DB="messagesafe_e2e", DEMO_PASSWORD="browser-tests")
 
 import uvicorn
 
+from messagesafe.api.fresh_db import create_fresh_db
 from messagesafe.api.main import app
-
-from .fresh_db import create_fresh_db
 
 if __name__ == "__main__":
     create_fresh_db()
