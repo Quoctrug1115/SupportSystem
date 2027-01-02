@@ -132,7 +132,7 @@ def test_run_export(analyst):
 
 
 def test_model_lab_shows_the_numbers_from_training(viewer):
-    lab, metrics = viewer.ok("GET", "/models/current"), json.loads((ARTIFACTS_DIR / "v1" / "metrics.json").read_text())
+    lab, metrics = viewer.ok("GET", "/models/current"), json.loads((ARTIFACTS_DIR / "v1" / "metrics.json").read_text(encoding="utf-8"))
     for split in ("validation", "test"):
         for model in lab[split]["models"]:
             source = metrics[split]["models"][model["key"]]
