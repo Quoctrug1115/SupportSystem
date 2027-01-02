@@ -33,7 +33,7 @@ def main() -> None:
     report = {"ruleset": analyzer.rules.version, "model": analyzer.default,
               **{split: measure(analyzer, data[data["split"] == split]) for split in ("validation", "test")}}
     path = ARTIFACTS_DIR / "v1" / "rules_report.json"
-    path.write_text(json.dumps(report, indent=1) + "\n")
+    path.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
 
     for split in ("validation", "test"):
         ham, spam = report[split]["ham"], report[split]["spam"]
