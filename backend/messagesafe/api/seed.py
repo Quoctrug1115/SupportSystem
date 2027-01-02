@@ -59,10 +59,12 @@ def seed(db: Session) -> None:
         elif not password_matches(user.password_hash, get_settings().demo_password):
             user.password_hash = hash_password(get_settings().demo_password)
 
-    if db.scalar(select(RulesetRevision.id).limit(1)) is None:
-        db.add(RulesetRevision(version=scoring.base_analyzer().rules.version, settings={}, note="Original rules"))
-    db.flush()
-    if db.scalar(select(Run.id).where(Run.owner_id.is_(None)).limit(1)) is None:
+    # A new rule file becomes the newest version. Cases and runs keep the version they were made with, and
+    # a new demo run shows what the new rules do.
+    rules = scoring.base_analyzer().rules.version
+    if db.scalar(select(RulesetRevision.id).where(RulesetRevision.version == rules)) is None:
+        db.add(RulesetRevision(version=rules, settings={}, note="Rules that come with the system"))
+        db.flush()
         simulate.create_run(db, schemas.RunSettings(), owner=None, note="Demo run that comes with the system")
     db.commit()
 
