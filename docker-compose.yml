@@ -45,9 +45,19 @@ services:
     build: web
     ports:
       - "127.0.0.1:5173:80"
+      # https. With HTTPS_BIND=0.0.0.0 in .env, other devices in the same network can connect too. Nothing else is open to them.
+      - "${HTTPS_BIND:-127.0.0.1}:8443:443"
+    volumes:
+      - certs:/certs
     depends_on:
       api:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      start_period: 30s
+      start_interval: 1s
+      interval: 30s
 
 volumes:
   db:
+  certs: # the certificate for https, see web/start.sh
