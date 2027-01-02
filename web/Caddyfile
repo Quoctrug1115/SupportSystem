@@ -1,5 +1,13 @@
 # The browser only talks to this address. Requests for the API are passed on, as in vite.config.ts.
-:80 {
+{
+	auto_https off # start.sh makes the certificate
+	default_sni localhost # the same certificate when the address is a number, such as 192.168.1.5
+	servers {
+		protocols h1 h2
+	}
+}
+
+(app) {
 	encode gzip
 
 	handle /api/* {
@@ -7,6 +15,11 @@
 	}
 	handle /docs* {
 		reverse_proxy api:8000
+	}
+	handle /certificate.* {
+		root * /certs/public
+		header Cache-Control no-cache
+		file_server
 	}
 	handle {
 		root * /srv
@@ -17,4 +30,13 @@
 		try_files {path} /index.html
 		file_server
 	}
+}
+
+:80 {
+	import app
+}
+
+:443 {
+	tls /certs/public/certificate.crt /certs/private/certificate.key
+	import app
 }
