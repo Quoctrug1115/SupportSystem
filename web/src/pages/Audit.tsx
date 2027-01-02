@@ -54,7 +54,7 @@ export function Audit() {
             </table>
           </div>
         )}
-        <Pager page={page} pageSize={PAGE_SIZE} total={log.data?.total ?? 0} onPage={setPage} />
+        {log.data && <Pager page={page} pageSize={PAGE_SIZE} total={log.data.total} onPage={setPage} />}
       </Card>
     </>
   );
