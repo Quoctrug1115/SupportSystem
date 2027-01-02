@@ -1,0 +1,90 @@
+{
+ "ruleset": "v1",
+ "model": "logreg",
+ "validation": {
+  "ham": {
+   "messages": 900,
+   "warned": 0,
+   "signs": {
+    "impersonation": 4,
+    "urgency": 2
+   },
+   "levels": {
+    "insufficient": 28,
+    "low": 866,
+    "uncertain": 6
+   },
+   "recommendations": {
+    "no_action": 866,
+    "review": 34
+   }
+  },
+  "spam": {
+   "messages": 119,
+   "warned": 20,
+   "signs": {
+    "impersonation": 9,
+    "link": 28,
+    "prize": 19,
+    "urgency": 5
+   },
+   "levels": {
+    "high": 102,
+    "low": 1,
+    "uncertain": 16
+   },
+   "recommendations": {
+    "caution": 83,
+    "caution_verify": 19,
+    "no_action": 1,
+    "review": 15,
+    "verify_source": 1
+   }
+  }
+ },
+ "test": {
+  "ham": {
+   "messages": 900,
+   "warned": 1,
+   "signs": {
+    "impersonation": 4,
+    "link": 3,
+    "otp_request": 1,
+    "urgency": 2
+   },
+   "levels": {
+    "insufficient": 23,
+    "low": 860,
+    "uncertain": 17
+   },
+   "recommendations": {
+    "no_action": 859,
+    "review": 40,
+    "verify_source": 1
+   }
+  },
+  "spam": {
+   "messages": 119,
+   "warned": 42,
+   "signs": {
+    "impersonation": 5,
+    "link": 22,
+    "money_transfer": 1,
+    "prize": 41,
+    "urgency": 25
+   },
+   "levels": {
+    "high": 97,
+    "low": 7,
+    "uncertain": 15
+   },
+   "recommendations": {
+    "caution": 58,
+    "caution_verify": 39,
+    "no_action": 7,
+    "review": 12,
+    "verify_source": 3
+   }
+  }
+ }
+}
