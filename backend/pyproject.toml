@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "messagesafe"
+version = "0.1.0"
+description = "Decision support for screening spam messages and flagging scam warning signs"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi==0.170.9",
+  "uvicorn==0.58.0",
+  "sqlalchemy==2.1.10",
+  "alembic==1.20.1",
+  "psycopg[binary]==3.3.11",
+  "pydantic-settings==2.16.4",
+  "pyjwt==2.15.1",
+  "argon2-cffi==25.1.0",
+  "python-multipart==0.0.37",
+]
+
+[project.optional-dependencies]
+ml = ["numpy==2.4.6", "scipy==1.18.0", "scikit-learn==1.9.0", "pandas==3.0.3", "pyarrow==27.0.0"]
+dev = ["pytest==9.2.0", "httpx==0.29.0"]
+
+[tool.setuptools.packages.find]
+include = ["messagesafe*"]
+
+[tool.setuptools.package-data]
+messagesafe = ["resources/*.toml", "api/swagger/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-rs"
+filterwarnings = ["ignore:Using `httpx` with"]
