@@ -1,9 +1,22 @@
 // What-if in the model lab: change the settings, run again, see what changed.
 
-import { expect, test } from "@playwright/test";
-import { signIn } from "./helpers";
+import { expect } from "@playwright/test";
+import { signIn, test } from "./helpers";
 
 test.beforeEach(({ page }) => signIn(page, "analyst"));
+
+test("messages without a score are counted as work for a person", async ({ page }) => {
+  await page.goto("/lab");
+  const shown = page.getByRole("region", { name: "What the app shows for these messages" });
+  await expect(shown.getByRole("row", { name: "Not enough evidence 23 0" })).toBeVisible();
+  await expect(shown.getByText("55 of 1,019, or 5.4%")).toBeVisible();
+  await page.getByRole("img", { name: "What a different threshold would do" }).hover();
+  await expect(page.getByText(/^Threshold \d+$/)).toBeVisible(); // the tooltip of the chart
+  await page.goto("/lab/simulation");
+  await page.getByRole("button", { name: "Suggest thresholds" }).click();
+  await expect(page.getByRole("row", { name: /^One threshold, nothing uncertain/ })).toContainText("28");
+  await expect(page.getByText("28 of the 1,019 messages have no score")).toBeVisible();
+});
 
 test("other thresholds on the same messages, compared with the run before", async ({ page }) => {
   await page.goto("/lab/simulation");
@@ -17,6 +30,7 @@ test("other thresholds on the same messages, compared with the run before", asyn
   const change = Number((await review.getByRole("cell").last().innerText()).replace("+", ""));
   expect(change).toBeGreaterThan(0); // a higher threshold leaves more to a person
   await expect(page.getByText(`${change} messages changed`)).toBeVisible();
+  await expect(page.getByRole("row", { name: "Rules v2 v2" })).toBeVisible();
 
   await page.getByRole("row", { name: /labelled spam/ }).first().click(); // opens the message that changed
   await expect(page.getByRole("dialog").getByRole("heading", { name: /^UCI-/ })).toBeVisible();
