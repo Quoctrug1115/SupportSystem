@@ -16,7 +16,8 @@ Decision = Literal["pending", "safe", "spam", "checking"]
 WhyInsufficient = Literal["not_english", "unfamiliar_words", "too_few_words"]
 
 MessageText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
-Note = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)]
+# The apps allow 500 characters. Masking can make a saved note longer, and it must be possible to save it again.
+Note = Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)]
 
 
 class Output(BaseModel):
@@ -403,7 +404,8 @@ class ThresholdsOut(Output):
     suggested: PoolCost = Field(description="From a formula that is best on average, as long as the scores are accurate")
     cheapest: PoolCost = Field(description="Cheapest on exactly these messages, so partly luck")
     default: PoolCost
-    no_review: PoolCost = Field(description="One threshold at 0.5 and no uncertain band")
+    no_range: PoolCost = Field(description="One threshold at 0.5, so no score is uncertain")
+    without_score: int = Field(description="Messages without enough evidence. They need a review at any threshold")
     curve: list[CostPoint] = Field(description="One threshold moves while the other one stays at the suggested value")
     messages: int
 
@@ -460,7 +462,7 @@ class ModelResult(Output):
     ci95: Intervals
     difference_ci95: Range = Field(description="Macro-F1 minus the default model, 95% interval")
     confusion: Confusion
-    bands: dict[Literal["low", "uncertain", "high"], BandCount]
+    bands: dict[Level, BandCount] = Field(description="The levels that the app shows, with the messages that get no score")
     brier: float
     ece: float
     calibration: list[CalibrationBin]
