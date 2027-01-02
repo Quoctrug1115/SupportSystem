@@ -1,12 +1,12 @@
 {
- "ruleset": "v1",
+ "ruleset": "v2",
  "model": "logreg",
  "validation": {
   "ham": {
    "messages": 900,
    "warned": 0,
    "signs": {
-    "impersonation": 4,
+    "impersonation": 5,
     "urgency": 2
    },
    "levels": {
@@ -40,6 +40,62 @@
     "review": 15,
     "verify_source": 1
    }
+  },
+  "bands": {
+   "nb": {
+    "low": {
+     "ham": 855,
+     "spam": 1
+    },
+    "uncertain": {
+     "ham": 17,
+     "spam": 21
+    },
+    "high": {
+     "ham": 0,
+     "spam": 97
+    },
+    "insufficient": {
+     "ham": 28,
+     "spam": 0
+    }
+   },
+   "logreg": {
+    "low": {
+     "ham": 866,
+     "spam": 1
+    },
+    "uncertain": {
+     "ham": 6,
+     "spam": 16
+    },
+    "high": {
+     "ham": 0,
+     "spam": 102
+    },
+    "insufficient": {
+     "ham": 28,
+     "spam": 0
+    }
+   },
+   "svm": {
+    "low": {
+     "ham": 865,
+     "spam": 0
+    },
+    "uncertain": {
+     "ham": 7,
+     "spam": 15
+    },
+    "high": {
+     "ham": 0,
+     "spam": 104
+    },
+    "insufficient": {
+     "ham": 28,
+     "spam": 0
+    }
+   }
   }
  },
  "test": {
@@ -47,10 +103,11 @@
    "messages": 900,
    "warned": 1,
    "signs": {
-    "impersonation": 4,
+    "impersonation": 10,
     "link": 3,
     "otp_request": 1,
-    "urgency": 2
+    "problem": 1,
+    "urgency": 3
    },
    "levels": {
     "insufficient": 23,
@@ -71,6 +128,7 @@
     "link": 22,
     "money_transfer": 1,
     "prize": 41,
+    "problem": 1,
     "urgency": 25
    },
    "levels": {
@@ -84,6 +142,62 @@
     "no_action": 7,
     "review": 12,
     "verify_source": 3
+   }
+  },
+  "bands": {
+   "nb": {
+    "low": {
+     "ham": 854,
+     "spam": 8
+    },
+    "uncertain": {
+     "ham": 23,
+     "spam": 21
+    },
+    "high": {
+     "ham": 0,
+     "spam": 90
+    },
+    "insufficient": {
+     "ham": 23,
+     "spam": 0
+    }
+   },
+   "logreg": {
+    "low": {
+     "ham": 860,
+     "spam": 7
+    },
+    "uncertain": {
+     "ham": 17,
+     "spam": 15
+    },
+    "high": {
+     "ham": 0,
+     "spam": 97
+    },
+    "insufficient": {
+     "ham": 23,
+     "spam": 0
+    }
+   },
+   "svm": {
+    "low": {
+     "ham": 863,
+     "spam": 7
+    },
+    "uncertain": {
+     "ham": 14,
+     "spam": 17
+    },
+    "high": {
+     "ham": 0,
+     "spam": 95
+    },
+    "insufficient": {
+     "ham": 23,
+     "spam": 0
+    }
    }
   }
  }
