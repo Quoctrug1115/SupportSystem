@@ -25,5 +25,5 @@ class Sample:
 
 
 def load_samples() -> list[Sample]:
-    data = tomllib.loads((ROOT / "data" / "samples" / "samples.toml").read_text())
+    data = tomllib.loads((ROOT / "data" / "samples" / "samples.toml").read_text(encoding="utf-8"))
     return [Sample(**s) for s in data["samples"]]
