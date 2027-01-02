@@ -5,6 +5,7 @@ import json
 import pytest
 
 from messagesafe.paths import ARTIFACTS_DIR
+from messagesafe.rules import RULES_VERSION as V
 
 
 def test_same_settings_give_the_same_result(analyst):
@@ -76,6 +77,7 @@ def test_sweep_and_thresholds(analyst):
     assert (advice["suggested"]["low"], advice["suggested"]["high"]) == (0.05, 0.8)
     at = {point["threshold"]: point for point in advice["curve"]}
     assert at[0.8]["high"] == advice["suggested"]["cost_per_message"]
+    assert advice["no_range"]["needs_review"] == advice["without_score"] == 28  # no threshold helps without a score
 
 
 def test_only_the_owner_writes_the_note(analyst, admin):
@@ -106,24 +108,24 @@ def test_reset_deletes_only_your_own_things(analyst, viewer, admin):
 def test_runs_keep_the_rules_they_were_made_with(analyst, admin):
     warned = lambda run: analyst.ok("GET", f"/runs/{run}/items", params={"warned": True})["items"]
     first = warned(1)[0]
-    admin.ok("PUT", "/rules", json={"based_on": "v1", "note": "all off",
+    admin.ok("PUT", "/rules", json={"based_on": V, "note": "all off",
                                    "rules": {r["id"]: {"enabled": False, "weight": r["weight"]} for r in admin.ok("GET", "/rules")["rules"]}})
     assert analyst.ok("GET", f"/runs/1/items/{first['position']}")["analysis"]["warnings"]["active"]
     new = analyst.ok("POST", "/runs", json={})
-    assert warned(new["id"]) == [] and new["versions"]["ruleset_version"] == "v1-r2"
+    assert warned(new["id"]) == [] and new["versions"]["ruleset_version"] == f"{V}-r2"
 
 
 def test_rule_changes_are_checked_and_kept_as_history(admin):
     change = lambda based_on, rules, note="test": admin.put("/rules", json={"based_on": based_on, "rules": rules, "note": note})
-    assert change("v1", {"link": {"weight": 3}}).json()["version"] == "v1-r2"
-    assert change("v1", {"link": {"weight": 1}}).status_code == 409  # someone changed the rules since
-    assert change("v1-r2", {"link": {"weight": 3}}).json()["code"] == "nothing_changed"
-    assert change("v1-r2", {"nope": {"weight": 1}}).status_code == 422
-    assert change("v1-r2", {"link": {"weight": 9}}).status_code == 422
-    assert change("v1-r2", {"link": {"weight": 2}}, "back to normal").json()["version"] == "v1-r3"
+    assert change(V, {"link": {"weight": 3}}).json()["version"] == f"{V}-r2"
+    assert change(V, {"link": {"weight": 1}}).status_code == 409  # someone changed the rules since
+    assert change(f"{V}-r2", {"link": {"weight": 3}}).json()["code"] == "nothing_changed"
+    assert change(f"{V}-r2", {"nope": {"weight": 1}}).status_code == 422
+    assert change(f"{V}-r2", {"link": {"weight": 9}}).status_code == 422
+    assert change(f"{V}-r2", {"link": {"weight": 2}}, "back to normal").json()["version"] == f"{V}-r3"
     history = admin.ok("GET", "/rules/revisions")
     assert [(r["version"], r["settings"], r["author"]) for r in history] == \
-        [("v1-r3", {}, "Demo Admin"), ("v1-r2", {"link": {"weight": 3}}, "Demo Admin"), ("v1", {}, None)]
+        [(f"{V}-r3", {}, "Demo Admin"), (f"{V}-r2", {"link": {"weight": 3}}, "Demo Admin"), (V, {}, None)]
 
 
 def test_run_export(analyst):
@@ -138,6 +140,8 @@ def test_model_lab_shows_the_numbers_from_training(viewer):
             source = metrics[split]["models"][model["key"]]
             assert all(model[k] == source[k] for k in ("macro_f1", "precision", "recall", "fpr", "confusion"))
             assert sum(model["confusion"].values()) == lab[split]["messages"]
+            assert sum(count[label] for count in model["bands"].values() for label in ("ham", "spam")) == lab[split]["messages"]
+            assert model["bands"]["insufficient"]["ham"] > 0  # these messages get no score, but still need a person
 
 
 def test_migrations_match_the_tables(database):
