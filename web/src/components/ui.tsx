@@ -176,8 +176,11 @@ export const Empty = ({ children }: { children: ReactNode }) => <p className="py
 
 export function Pager({ page, pageSize, total, onPage }: { page: number; pageSize: number; total: number; onPage: (page: number) => void }) {
   const t = useText();
+  const last = Math.max(1, Math.ceil(total / pageSize));
+  useEffect(() => {
+    if (page > last) onPage(last); // the list got shorter: a replay started, or the last item of a page was deleted
+  }, [page, last, onPage]);
   if (total <= pageSize) return null;
-  const last = Math.ceil(total / pageSize);
   return (
     <nav aria-label={t.common.pages} className="mt-3 flex items-center justify-end gap-2 text-sm text-soft">
       <span className="tabular-nums">{t.common.range((page - 1) * pageSize + 1, Math.min(page * pageSize, total), total)}</span>
