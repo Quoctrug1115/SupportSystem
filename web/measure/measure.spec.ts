@@ -114,7 +114,7 @@ async function measureWeb(page: Page): Promise<Report["web"]> {
   const pages = {
     "Open Scan message": await open("/", "Everyday English message"),
     "Open My cases": await open("/samples?tab=cases", "MSG-"),
-    "Open Safety guide": await open("/guide", "Asks for a code or password"),
+    "Open Safety guide": await open("/guide", "Asks for a code, password or card details"),
     "Open Test results": await open("/lab", "Macro-F1"),
     "Open Simulation": await open("/lab/simulation", "Spam caught"),
   };
