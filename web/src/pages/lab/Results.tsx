@@ -150,30 +150,30 @@ function ConfusionMatrix({ model }: { model: ModelResult }) {
 function Bands({ model, low, high }: { model: ModelResult; low: number; high: number }) {
   const t = useText();
   const total = Object.values(model.bands).reduce((sum, b) => sum + b.ham + b.spam, 0);
-  const review = model.bands.uncertain ?? { ham: 0, spam: 0 };
+  const review = ["uncertain", "insufficient"].reduce((sum, level) => sum + (model.bands[level]?.ham ?? 0) + (model.bands[level]?.spam ?? 0), 0);
   return (
-    <Card title={t.lab.bands}>
+    <Card title={t.lab.bands} aria-label={t.lab.bands}>
       <table className="w-full">
         <thead className="bg-page text-right text-sm text-soft">
           <tr>
-            <th className="rounded-l-lg px-3 py-2 text-left font-semibold">{t.result.spamScore}</th>
-            <th className="px-3 font-semibold">{t.label.ham}</th>
-            <th className="rounded-r-lg px-3 font-semibold">{t.label.spam}</th>
+            <th className="rounded-l-lg px-2 py-2 text-left font-semibold sm:px-3">{t.result.spamScore}</th>
+            <th className="px-2 font-semibold sm:px-3">{t.label.ham}</th>
+            <th className="rounded-r-lg px-2 font-semibold sm:px-3">{t.label.spam}</th>
           </tr>
         </thead>
         <tbody>
-          {(["low", "uncertain", "high"] as const).map((level) => (
+          {(["low", "uncertain", "high", "insufficient"] as const).map((level) => (
             <tr key={level} className="border-b border-line">
-              <th scope="row" className="px-3 py-3 text-left">
+              <th scope="row" className="px-2 py-3 text-left sm:px-3">
                 <LevelChip level={level} />
               </th>
-              <td className={cx("px-3 text-right tabular-nums", level === "high" && "font-bold text-high")}>{number(model.bands[level]?.ham ?? 0)}</td>
-              <td className={cx("px-3 text-right tabular-nums", level === "low" && "font-bold text-high")}>{number(model.bands[level]?.spam ?? 0)}</td>
+              <td className={cx("px-2 text-right tabular-nums sm:px-3", level === "high" && "font-bold text-high")}>{number(model.bands[level]?.ham ?? 0)}</td>
+              <td className={cx("px-2 text-right tabular-nums sm:px-3", level === "low" && "font-bold text-high")}>{number(model.bands[level]?.spam ?? 0)}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="mt-3 text-sm text-soft">{t.lab.bandsText(number(100 * low), number(100 * high), review.ham + review.spam, percent((review.ham + review.spam) / total))}</p>
+      <p className="mt-3 text-sm text-soft">{t.lab.bandsText(number(100 * low), number(100 * high), review, number(total), percent(review / total))}</p>
     </Card>
   );
 }
