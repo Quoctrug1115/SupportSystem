@@ -2,9 +2,9 @@
 # The wording never says that a message IS a scam, only that it shows signs of one.
 
 [no_action]
-title = { en = "No action needed", vi = "Không cần làm gì" }
-advice.en = ["Nothing suspicious was found. Stay alert if you do not know the sender."]
-advice.vi = ["Không thấy dấu hiệu đáng ngờ. Vẫn nên cẩn thận nếu bạn không biết người gửi."]
+title = { en = "No clear warning signs", vi = "Chưa thấy dấu hiệu rõ ràng" }
+advice.en = ["This is not a guarantee. Some scams look like normal messages.", "If you do not know the sender, find out who it is before you reply, pay or share anything."]
+advice.vi = ["Đây không phải là lời bảo đảm. Có tin lừa đảo trông giống hệt tin thường.", "Nếu không biết người gửi, hãy tìm hiểu đó là ai trước khi trả lời, chuyển tiền hay cung cấp thông tin."]
 
 [review]
 title = { en = "Review it yourself", vi = "Bạn hãy tự xem lại" }
