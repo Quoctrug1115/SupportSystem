@@ -1,14 +1,11 @@
 """The scam warning rules. Everyone may read them, admins may change them."""
 
-import tomllib
-from functools import lru_cache
-
 from fastapi import APIRouter
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import joinedload
 
-from ...rules import RESOURCES
+from ...rules import rule_file
 from .. import audit
 from .. import schemas as s
 from .. import scoring
@@ -20,20 +17,15 @@ from ..tables import RulesetRevision
 router = APIRouter(prefix="/rules", tags=["rules"])
 
 
-@lru_cache
-def rule_file() -> dict:
-    return tomllib.loads((RESOURCES / "ruleset_v1.toml").read_text(encoding="utf-8"))
-
-
 def _out(revision: RulesetRevision) -> s.RulesOut:
-    rules = []
-    for rule in rule_file()["rules"]:
+    file, rules = rule_file(revision.version), []
+    for rule in file["rules"]:
         changed = revision.settings.get(rule["id"], {})
         rules.append(s.RuleOut(
             id=rule["id"], title=rule["title"], reason=rule["reason"], enabled=changed.get("enabled", True),
             weight=changed.get("weight", rule["weight"]), default_weight=rule["weight"], phrases={lang: rule.get(lang, []) for lang in ("en", "vi")},
         ))
-    return s.RulesOut(version=revision.version, warning_from=rule_file()["warning_from"], rules=rules)
+    return s.RulesOut(version=revision.version, warning_from=file["warning_from"], rules=rules)
 
 
 @router.get("")
@@ -46,7 +38,9 @@ def rules(caller: Viewer, db: Db) -> s.RulesOut:
 def change(body: s.RulesIn, caller: Admin, db: Db) -> s.RulesOut:
     """Switch rules on or off, or change their weight. This adds a new version, so earlier cases and runs keep theirs."""
     conflict = ApiError(409, "rules_changed", "Someone else changed the rules in the meantime. Reload and try again.")
-    current, defaults = scoring.current_revision(db), {rule["id"]: rule["weight"] for rule in rule_file()["rules"]}
+    current = scoring.current_revision(db)
+    file = rule_file(current.version)
+    defaults = {rule["id"]: rule["weight"] for rule in file["rules"]}
     if body.based_on != current.version:
         raise conflict
     if unknown := body.rules.keys() - defaults.keys():
@@ -57,7 +51,7 @@ def change(body: s.RulesIn, caller: Admin, db: Db) -> s.RulesOut:
     settings = {rule_id: changed for rule_id, changed in settings.items() if changed}
     if settings == current.settings:
         raise ApiError(422, "nothing_changed", "These are already the current rules.")
-    version = f"{rule_file()['version']}-r{db.scalar(select(func.count(RulesetRevision.id))) + 1}"
+    version = f"{file['version']}-r{db.scalar(select(func.count(RulesetRevision.id))) + 1}"
     revision = RulesetRevision(version=version, settings=settings, note=body.note, created_by=caller.user.id)
     db.add(revision)
     audit.record(db, caller.user, "rules_changed", version, before=current.version)
