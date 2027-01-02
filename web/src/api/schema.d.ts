@@ -175,8 +175,8 @@ export interface paths {
          * Save
          * @description Save a message as a case.
          *
-         *     Phone numbers, links, emails and codes are masked before anything is stored. The server analyzes
-         *     the masked text itself, so the saved score cannot be changed by the app. Masking does not change the score.
+         *     The server analyzes the message itself, so the app cannot change the saved score. Phone numbers, links,
+         *     emails, codes and most passwords are masked before anything is stored. Names and home addresses are not.
          */
         post: operations["save_api_v1_cases_post"];
         delete?: never;
@@ -995,7 +995,10 @@ export interface components {
             /** @description Macro-F1 minus the default model, 95% interval */
             difference_ci95: components["schemas"]["Range"];
             confusion: components["schemas"]["Confusion"];
-            /** Bands */
+            /**
+             * Bands
+             * @description The levels that the app shows, with the messages that get no score
+             */
             bands: {
                 [key: string]: components["schemas"]["BandCount"];
             };
@@ -1661,8 +1664,13 @@ export interface components {
             /** @description Cheapest on exactly these messages, so partly luck */
             cheapest: components["schemas"]["PoolCost"];
             default: components["schemas"]["PoolCost"];
-            /** @description One threshold at 0.5 and no uncertain band */
-            no_review: components["schemas"]["PoolCost"];
+            /** @description One threshold at 0.5, so no score is uncertain */
+            no_range: components["schemas"]["PoolCost"];
+            /**
+             * Without Score
+             * @description Messages without enough evidence. They need a review at any threshold
+             */
+            without_score: number;
             /**
              * Curve
              * @description One threshold moves while the other one stays at the suggested value
