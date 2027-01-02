@@ -1,0 +1,272 @@
+# Scam warning signs, version v2.
+#
+# These rules are written by hand. They are NOT learned from the spam labels and NOT mixed into the
+# spam score.
+#
+# A version is never changed once it is in use, because saved cases and runs refer to it. To change
+# the rules, copy the newest file, give it the next version and set RULES_VERSION in rules.py.
+#
+# New in v2: more wordings for the same signs, such as gift cards, investments, borrowing money, paying
+# in advance and codes described in other words. A new weak sign for invented problems and requests to
+# confirm your data. QR codes and words such as "click here" count like links. Fewer false alarms about
+# Wi-Fi passwords, birthday wishes, phone top-ups, and people who talk about their own blocked card or
+# a transfer they already made.
+#
+# How to read a phrase:
+#   {name}   any entry of the list with that name, in the same language
+#   ...      up to 5 words in between, within one sentence
+#   a + b    both sides appear somewhere in the message
+#   word*    any ending: suspend* also matches suspended
+#   [link]   a detected link; also [phone], [money], [code], [number], [email]
+#
+# Case and punctuation are ignored. Vietnamese words also match when typed without accents.
+# `unless_*` lists phrases that cancel an overlapping match, such as "do not share your OTP".
+#
+# A message gets a warning when the weights of its signs add up to `warning_from`. In practice:
+#   weight 3  a strong sign, enough on its own
+#   weight 2  a link or QR code, which needs at least one more sign
+#   weight 1  a weak sign that is common in normal messages, such as the name of a bank
+version = "v2"
+warning_from = 3
+
+[lists.en]
+not = ["not", "never", "don't", "dont", "cannot", "can't"]
+# Codes and passwords
+ask = ["send", "share", "give", "tell", "text", "reply with", "provide", "enter", "confirm", "forward", "submit", "verify", "update", "need", "read", "fill in", "type"]
+what = ["what is", "what's", "whats"]
+secret = ["otp", "one time password", "one time passcode", "one time code", "one time pin", "verification code", "security code", "authentication code", "login code", "access code", "recovery code", "digit code", "digit number", "digit pin", "pin", "pin code", "pin number", "password", "passcode", "cvv", "card number", "card details", "bank details", "account details", "login details", "billing details", "payment details", "seed phrase", "recovery phrase", "social security number"]
+received = ["you received", "you just received", "you got", "you just got", "we sent", "we just sent", "i sent", "i just sent", "was sent", "sent to your"]
+mistake = ["by mistake", "by accident", "accidentally", "mistakenly"]
+wifi = ["wifi", "wi fi"]
+# Threats
+account = ["account", "card", "sim", "wallet"]
+blocked = ["suspend*", "locked", "blocked", "deactivat*", "restrict*", "terminat*", "disabled", "frozen", "closed", "on hold", "compromised"]
+line = ["number", "phone", "line", "electricity", "power", "internet"]
+cut = ["disconnected", "cut off"]
+case = ["complaint", "case", "charges", "lawsuit", "warrant"]
+penalty = ["arrest", "prosecution", "legal action", "court action", "suspension", "disconnection", "deactivation"]
+# Money
+pay = ["send", "transfer", "wire", "pay", "deposit"]
+fee = ["fee", "fees", "gift card", "gift cards", "bitcoin", "crypto", "btc", "usdt", "[money]", "[number] dollars", "[number] euros"]
+move = ["send", "transfer", "wire", "pay", "deposit", "move"]
+destination = ["this account", "this new account", "new account", "safe account", "secure account", "following account", "account below", "western union", "moneygram"]
+buy = ["buy", "purchase", "get me"]
+store_card = ["itunes cards", "itunes card", "steam cards", "steam card", "google play cards", "google play card", "apple gift card"]
+code = ["code", "codes"]
+payment = ["payment", "money", "refund", "cash"]
+lend = ["lend me", "borrow", "loan me"]
+# Prizes
+won = ["won", "winner", "awarded", "selected", "entitled", "congratulations", "congrats", "lucky"]
+prize = ["prize", "prizes", "reward", "award", "bonus", "cash", "gift", "voucher", "vouchers", "lottery", "jackpot", "holiday", "[money]"]
+claim = ["claim", "collect", "redeem"]
+gadget = ["iphone", "ipad", "laptop", "gift card", "holiday"]
+# Easy money
+offer = ["earn", "[money]", "no experience", "part time", "extra income", "hiring"]
+gig = ["part time", "online job", "remote job", "home based", "no experience", "telegram", "recruiter"]
+per_day = ["daily", "a day", "per day"]
+multiply = ["double", "triple"]
+savings = ["money", "bitcoin", "crypto", "investment", "deposit", "savings", "income"]
+guarantee = ["guaranteed", "risk free", "no risk", "zero risk"]
+profit = ["profit", "profits", "return", "returns", "income", "payout"]
+# Apps
+install = ["install", "download"]
+app = ["app", "apk", "application", "software"]
+# Family and friends
+family = ["mum", "mom", "dad", "grandma", "grandpa", "granny"]
+trouble = ["new number", "changed my number", "lost my phone", "broke my phone", "phone is broken", "phone was stolen", "dropped my phone", "need money"]
+new_number = ["new number", "changed my number", "different number"]
+stranded = ["stuck abroad", "stranded", "wallet was stolen", "lost my wallet", "lost my passport", "was robbed", "got robbed", "been robbed", "been arrested"]
+relative = ["your son", "your daughter", "your child", "your husband", "your wife", "your grandson", "your granddaughter"]
+emergency = ["accident", "surgery", "hospital", "arrested", "in jail"]
+money_help = ["[money]", "[number] dollars", "[number] euros", "send me money", "need money", "pay a bill", "western union"]
+# Weak signs
+organization = ["bank", "police", "hmrc", "irs", "tax office", "tax refund", "social security", "royal mail", "post office", "dhl", "fedex", "usps", "evri", "hermes", "customs", "paypal", "amazon", "ebay", "netflix", "microsoft", "apple id", "icloud", "fraud department", "fraud team", "technical support", "tech support", "customer service", "customer services", "customer care", "dear customer", "valued customer"]
+time = ["hours", "hour", "hrs", "h", "minutes", "mins"]
+not_you = ["was not you", "wasn't you", "wasnt you", "is not you", "isn't you", "not you"]
+did_not = ["did not", "didn't", "didnt"]
+do = ["request", "make", "authorise", "authorize", "approve", "order", "place", "sign in", "log in", "do this"]
+activity = ["unusual activity", "suspicious activity", "unusual sign in", "unusual login", "suspicious sign in", "suspicious login", "unauthorised", "unauthorized", "unrecognised", "unrecognized", "new device", "unknown device"]
+declined = ["declined", "failed", "unsuccessful", "rejected", "could not be processed"]
+undelivered = ["unable to deliver", "could not deliver", "couldn't deliver", "could not be delivered", "couldn't be delivered", "tried to deliver", "attempted to deliver", "failed delivery", "delivery failed", "missed delivery", "missed your delivery", "address is incomplete", "incomplete address", "address is incorrect", "held at customs", "held by customs"]
+unpaid = ["unpaid", "overdue", "outstanding"]
+bill = ["toll", "tolls", "fine", "bill", "invoice", "tax", "balance", "payment"]
+device = ["computer", "phone", "device", "laptop", "pc"]
+confirm = ["verify", "confirm", "update", "validate"]
+identity = ["account", "identity", "details", "information"]
+open = ["click", "tap", "press", "follow", "open"]
+link_word = ["here", "link", "this link", "the link", "link below"]
+
+[lists.vi]
+not = ["không", "không được", "không nên", "không bao giờ", "tuyệt đối không", "đừng", "đừng bao giờ", "ko"]
+me = ["mình", "tôi", "tao", "tớ"]
+you = ["bạn", "quý khách", "anh", "chị", "anh chị", "ông", "bà"]
+# Codes and passwords
+ask = ["gửi", "cung cấp", "chia sẻ", "đọc", "nhập", "báo", "cho biết", "xác nhận", "xác minh", "cập nhật", "nhắn", "chụp", "xin", "đưa", "nói", "điền", "cho em", "cho anh", "cho chị", "cho mình", "cho tôi"]
+secret = ["mã otp", "otp", "mã xác nhận", "mã xác thực", "mã xác minh", "mã bảo mật", "mã bí mật", "mã số bí mật", "mã đăng nhập", "mã [number] số", "mã vừa gửi", "mã vừa nhận", "mã mới gửi", "mã mới nhận", "mã số vừa", "mã gửi về", "mã gửi đến", "mã gửi tới", "mã trong tin nhắn", "dãy số vừa", "dãy số trong tin nhắn", "số vừa gửi về máy", "mật khẩu", "mã pin", "mã cvv", "cvv", "số thẻ", "mặt thẻ", "mặt trước thẻ", "mặt sau thẻ", "thông tin thẻ", "thông tin đăng nhập"]
+wifi = ["wifi", "wi fi"]
+other_card = ["bảo hiểm", "bhyt", "sinh viên", "học sinh", "thành viên", "thư viện", "nhân viên"]
+# Threats
+account = ["tài khoản", "tk", "thẻ", "sim", "thuê bao", "số điện thoại", "ví momo", "ví điện tử"]
+blocked = ["bị khóa", "tạm khóa", "sẽ khóa", "khóa vĩnh viễn", "khóa [number] chiều", "khóa hai chiều", "phong tỏa", "bị chặn", "bị đình chỉ", "bị hạn chế", "bị thu hồi", "bị xóa", "xóa vĩnh viễn", "đóng băng", "bị treo", "vô hiệu hóa", "ngừng hoạt động"]
+will_block = ["sẽ bị khóa", "sẽ bị xóa", "sẽ bị chặn", "sẽ bị phong tỏa", "sẽ bị vô hiệu hóa", "sẽ bị đóng băng", "sẽ tạm khóa"]
+legal = ["lệnh bắt", "khởi tố", "truy tố", "phạt nguội", "rửa tiền", "cưỡng chế", "vi phạm pháp luật", "giấy triệu tập", "lệnh triệu tập", "khởi kiện", "kiện ra tòa", "đưa ra tòa", "hầu tòa"]
+case = ["vụ án", "đường dây", "ma túy", "tội phạm", "chuyên án"]
+# Money
+transfer = ["chuyển khoản", "chuyển tiền", "chuyển giúp", "chuyển gấp", "chuyển cho", "chuyển", "ck"]
+destination = ["stk", "số tài khoản", "số tk", "tài khoản này", "tài khoản sau", "tài khoản dưới đây", "tài khoản bên dưới", "tài khoản tạm giữ", "tài khoản an toàn"]
+give = ["đóng", "nộp", "gửi", "thanh toán"]
+advance = ["đóng", "nộp", "gửi phí"]
+charge = ["phí", "thuế", "lệ phí", "tiền", "[money]"]
+receive = ["để nhận", "để lấy", "để rút", "để giữ chỗ"]
+prepay = ["chuyển khoản trước", "chuyển tiền trước", "chuyển trước", "ck trước", "thanh toán trước", "đóng trước", "nộp trước"]
+purpose = ["giúp", "cho", "để", "phí", "tiền", "rồi", "mới", "[money]"]
+topup = ["nạp tiền", "nạp"]
+topup_for = ["vào tài khoản", "vào tk", "vào stk", "vào ví", "vào hệ thống", "vào app", "để rút", "để kích hoạt", "để mở khóa", "để nâng cấp", "để làm nhiệm vụ", "nhận lại", "nhận về"]
+help_buy = ["mua giúp", "mua hộ", "mua dùm", "nạp giúp", "nạp hộ"]
+phone_card = ["thẻ cào", "thẻ điện thoại", "card điện thoại", "thẻ viettel", "thẻ mobi", "thẻ vina"]
+fee = ["nộp phí", "đóng phí", "phí xử lý", "phí hồ sơ", "phí giải ngân", "phí bảo hiểm khoản vay", "đặt cọc", "mua thẻ cào"]
+borrow = ["cho mượn", "cho mình mượn", "cho em mượn", "cho anh mượn", "cho chị mượn", "cho tôi mượn", "cho tao mượn", "cho con mượn", "cho mình vay", "cho em vay", "cho anh vay", "cho chị vay", "cho tôi vay", "mượn tạm", "mượn đỡ", "vay tạm"]
+done = ["nha", "nhé", "ạ", "đó", "nè"]
+# Prizes
+won = ["chúc mừng", "may mắn", "được tặng", "được chọn", "trúng"]
+prize = ["giải thưởng", "phần thưởng", "phần quà", "món quà", "quà tặng", "học bổng", "xe máy", "iphone", "voucher", "tiền mặt", "[money]"]
+given = ["nhận được", "được nhận", "nhận ngay", "tặng ngay", "tặng bạn", "tri ân"]
+valuable = ["iphone", "xe máy", "xe sh", "vàng", "tiền mặt", "laptop", "tivi", "máy giặt", "tủ lạnh", "sổ tiết kiệm"]
+named_prize = ["trúng thưởng", "trúng giải", "trúng số", "giải đặc biệt", "nhận thưởng", "quà tri ân"]
+wish = ["sinh nhật", "năm mới", "giáng sinh", "ngày"]
+deal = ["nạp", "đăng ký", "thanh toán", "đặt hàng", "mua", "gia hạn"]
+support = ["để nhận tiền", "nhận trợ cấp", "nhận hỗ trợ", "nhận tiền hỗ trợ", "nhận tiền trợ cấp"]
+gift = ["quà", "phần quà", "gói quà", "hộp quà", "quà tặng", "voucher", "thưởng"]
+# Easy money
+job = ["việc nhẹ", "việc làm online", "kiếm tiền online", "hưởng hoa hồng", "nhận hoa hồng", "tuyển ctv"]
+partner = ["cộng tác viên", "làm tại nhà"]
+easy = ["online", "telegram", "zalo", "không cần kinh nghiệm", "không cần bằng cấp", "tại nhà"]
+offer = ["tuyển", "thu nhập", "kiếm", "hoa hồng", "online", "telegram", "zalo", "[money]", "không cần kinh nghiệm"]
+gig = ["like", "thả tim", "chốt đơn", "nhiệm vụ", "telegram", "kiếm", "làm online", "việc online", "xem video", "không cọc", "không cần kinh nghiệm", "tại nhà"]
+per_day = ["ngày", "mỗi ngày", "một ngày", "[number] ngày"]
+invest_gain = ["nhận về", "nhận lại", "lãi [number]", "lợi nhuận", "sinh lời", "hoàn vốn", "gấp đôi"]
+guarantee = ["cam kết", "đảm bảo"]
+profit = ["lãi", "lợi nhuận", "sinh lời", "hoàn vốn", "không lỗ"]
+loan = ["vay nhanh", "vay nóng", "vay online", "vay tiền online", "vay tín chấp", "giải ngân", "không thế chấp", "không cần thế chấp", "làm hồ sơ vay", "cho vay tiền", "cho vay nhanh", "vay tiền nhanh"]
+fast = ["nhanh", "online", "lãi suất thấp", "duyệt"]
+approved = ["được duyệt", "đã duyệt", "được phê duyệt"]
+# Apps
+install = ["cài đặt", "cài", "tải", "tải về"]
+app = ["ứng dụng", "app", "apk", "phần mềm"]
+# Family and friends
+family = ["mẹ ơi", "bố ơi", "ba ơi", "má ơi", "bà ơi", "ông ơi", "cô ơi", "chú ơi", "bác ơi", "anh ơi", "chị ơi", "em ơi", "con đây", "bạn ơi"]
+trouble = ["hỏng điện thoại", "hư điện thoại", "mất điện thoại", "rơi điện thoại", "đổi số", "số mới", "viện phí", "mượn tiền", "vay tiền", "cần tiền", "kẹt tiền", "chuyển giúp", "chuyển cho con", "bị bắt"]
+relative = ["con bạn", "con của bạn", "con anh", "con chị", "con anh chị", "con em", "con mình", "con trai", "con gái", "cháu nhà", "người nhà", "người thân"]
+emergency = ["cấp cứu", "tai nạn", "nhập viện", "nằm viện", "mổ gấp", "phẫu thuật"]
+money_help = ["[money]", "viện phí", "tạm ứng", "chuyển khoản", "chuyển tiền", "stk", "số tài khoản"]
+# Weak signs
+organization = ["ngân hàng", "công an", "cảnh sát", "viện kiểm sát", "tòa án", "cục thuế", "chi cục thuế", "tổng cục", "cơ quan điều tra", "vneid", "dịch vụ công", "bảo hiểm xã hội", "bhxh", "bưu điện", "bưu cục", "tổng đài", "điện lực", "evn", "csgt", "vietcombank", "vcb", "techcombank", "vietinbank", "bidv", "agribank", "sacombank", "vpbank", "tpbank", "mbbank", "mb bank", "momo", "shopee", "lazada", "tiki", "quý khách"]
+time = ["giờ", "h", "tiếng", "phút"]
+activity = ["đăng nhập lạ", "thiết bị lạ", "giao dịch lạ", "giao dịch bất thường", "đăng nhập bất thường", "hoạt động bất thường", "dấu hiệu bất thường", "giao dịch đáng ngờ", "truy cập trái phép"]
+payment = ["thanh toán", "giao dịch"]
+declined = ["thất bại", "không thành công", "bị từ chối"]
+parcel = ["bưu phẩm", "bưu kiện", "kiện hàng", "đơn hàng"]
+undelivered = ["chưa nhận", "chưa được nhận", "bị giữ", "không giao được", "chưa giao được", "sai địa chỉ", "thiếu địa chỉ"]
+unpaid = ["nợ cước", "nợ tiền điện", "nợ tiền nước", "nợ thuế", "nợ phí", "hóa đơn quá hạn", "quá hạn thanh toán", "chưa nộp phạt"]
+unverified = ["chưa đồng bộ", "chưa chuẩn hóa", "chưa cập nhật", "chưa xác thực", "chưa được xác thực", "chưa định danh"]
+confirm = ["xác minh", "xác nhận", "xác thực", "cập nhật", "kích hoạt"]
+identity = ["tài khoản", "danh tính", "thông tin", "định danh"]
+open = ["bấm vào", "nhấn vào", "ấn vào", "click vào", "truy cập", "vào link", "vào đường link"]
+link_word = ["link", "đường link", "đây", "đường dẫn", "trang web"]
+
+[[rules]]
+id = "otp_request"
+weight = 3
+title = { en = "Asks for a code, password or card details", vi = "Hỏi mã OTP, mật khẩu hoặc thông tin thẻ" }
+reason = { en = "No bank, shop or government office needs your OTP, PIN or password.", vi = "Không ngân hàng, cửa hàng hay cơ quan nhà nước nào cần mã OTP, mã PIN hay mật khẩu của bạn." }
+en = ["{ask} ... {secret}", "{what} ... {secret}", "{ask} ... code ... {received}", "{mistake} sent ... code", "sent ... code ... {mistake}"]
+vi = ["{ask} ... {secret}"]
+unless_en = ["{not} {ask} ... {secret}", "{not} ask ... {secret}", "{secret} [code]", "{secret} [number]", "{secret} ... is [code]", "{secret} ... is [number]", "{secret} ... {wifi}", "{wifi} ... {secret}"]
+unless_vi = ["{not} {ask} ... {secret}", "{not} yêu cầu ... {secret}", "{not} hỏi ... {secret}", "{secret} [code]", "{secret} [number]", "{secret} ... là [code]", "{secret} ... là [number]", "{secret} ... {wifi}", "{wifi} ... {secret}", "số thẻ {other_card}"]
+
+[[rules]]
+id = "account_threat"
+weight = 3
+title = { en = "Threatens to lock an account or take legal action", vi = "Dọa khóa tài khoản hoặc xử lý pháp luật" }
+reason = { en = "Scammers use fear so that you act before you think.", vi = "Kẻ lừa đảo làm bạn sợ để bạn làm theo trước khi kịp suy nghĩ." }
+en = ["{account} ... {blocked}", "{blocked} ... {account}", "{account} + will be {blocked}", "{account} ... be deleted", "your ... {line} ... be {cut}", "legal action", "arrest warrant", "warrant ... arrest", "{case} against you", "avoid {penalty}"]
+vi = ["{account} ... {blocked}", "{blocked} ... {account}", "{account} + {will_block}", "{account} ... vi phạm", "{legal}", "liên quan ... {case}"]
+unless_en = ["my {account} ... {blocked}", "{blocked} my {account}"]
+unless_vi = ["{account} của {me}", "{account} {me} ... {blocked}", "{me} bị ... {legal}", "{me} vừa bị ... {legal}", "{me} mới bị ... {legal}"]
+
+[[rules]]
+id = "money_transfer"
+weight = 3
+title = { en = "Asks for money or a fee", vi = "Yêu cầu chuyển tiền hoặc nộp phí" }
+reason = { en = "A transfer is very hard to get back. Confirm the request by calling a number you already know.", vi = "Tiền đã chuyển rất khó lấy lại. Hãy gọi vào số bạn biết từ trước để xác nhận." }
+en = ["{pay} ... {fee}", "{move} ... {destination}", "safe account", "processing fee", "release fee", "customs fee", "redelivery fee", "{buy} ... gift cards", "{buy} ... {store_card}", "gift card* ... {code}", "{code} ... gift card*", "scan + receive ... {payment}", "{lend} ... [money]"]
+vi = ["{transfer} ... [money]", "{transfer} ... {destination}", "{give} ... vào {destination}", "{advance} ... {charge} ... {receive}", "{prepay} {purpose}", "{topup} ... {topup_for}", "{help_buy} ... {phone_card}", "{fee}", "{borrow} ... [money]", "quét mã ... nhận tiền"]
+unless_en = ["{not} {pay} ... {fee}", "{not} {move} ... {destination}", "{not} {buy} ... gift cards"]
+unless_vi = ["đã {transfer}", "đã được {transfer}", "{transfer} thành công", "{transfer} ... thành công", "{transfer} ... rồi {done}", "{transfer} ... [money] rồi", "vừa {transfer} cho", "mới {transfer} cho", "{not} {transfer}", "đã {fee}", "đã {give}"]
+
+[[rules]]
+id = "prize"
+weight = 3
+title = { en = "Promises a prize or a gift", vi = "Báo trúng thưởng hoặc tặng quà" }
+reason = { en = "You cannot win a draw you never entered.", vi = "Bạn không thể trúng một giải mà mình chưa từng tham gia." }
+en = ["{won} ... {prize}", "{won} + claim", "{claim} ... {prize}", "{prize} ... {claim}", "{prize} guaranteed", "guaranteed ... {prize}", "await* collection", "are awarded", "been awarded", "free {gadget}"]
+vi = ["{named_prize}", "{won} ... {prize}", "{given} ... {valuable}", "nhận ... {gift} + {open}", "nhận ... {gift} + [link]", "{support} + [link]"]
+unless_vi = ["chúc mừng {wish}", "{deal} thành công"]
+
+[[rules]]
+id = "job_loan"
+weight = 3
+title = { en = "Offers easy money or a quick loan", vi = "Mời kiếm tiền dễ dàng hoặc vay nhanh" }
+reason = { en = "Offers like this usually end with a deposit or a fee that you never get back.", vi = "Những lời mời này thường kết thúc bằng khoản cọc hoặc phí mà bạn không lấy lại được." }
+en = ["work from home + {offer}", "earn ... [money]", "{gig} + [money] {per_day}", "{multiply} your {savings}", "{guarantee} ... {profit}", "{profit} ... {guarantee}", "invest + guaranteed", "invest ... get ... back", "loan ... approved", "approved ... loan", "no credit check", "instant loan"]
+vi = ["{job}", "{partner} + {offer}", "lương cao + {easy}", "thu nhập ... [money]", "{gig} + [money] {per_day}", "đầu tư ... {invest_gain}", "{guarantee} ... {profit}", "{loan}", "vay vốn ... {fast}", "vay ... lãi suất thấp", "khoản vay ... {approved}"]
+
+[[rules]]
+id = "app_install"
+weight = 3
+title = { en = "Asks you to install an app", vi = "Yêu cầu cài ứng dụng" }
+reason = { en = "An app from a message can read your codes or control your phone. Use the official app store only.", vi = "Ứng dụng gửi qua tin nhắn có thể đọc mã OTP hoặc điều khiển điện thoại. Chỉ cài từ kho ứng dụng chính thức." }
+en = ["{install} ... {app}", "anydesk", "teamviewer", "quicksupport"]
+vi = ["{install} ... {app}"]
+
+[[rules]]
+id = "family_emergency"
+weight = 3
+title = { en = "A relative or friend in sudden trouble", vi = "Người thân, bạn bè gặp chuyện gấp" }
+reason = { en = "Call the person on their old number before you help.", vi = "Hãy gọi vào số cũ của người đó trước khi giúp." }
+en = ["{family} + {trouble}", "{family} + {emergency} + {money_help}", "{new_number} + {money_help}", "{stranded} + {money_help}", "{relative} ... {emergency} + {money_help}"]
+vi = ["{family} + {trouble}", "{family} + {emergency} + {money_help}", "{relative} ... {emergency} + {money_help}"]
+
+[[rules]]
+id = "impersonation"
+weight = 1
+title = { en = "Mentions a bank, office or company", vi = "Nhắc tới ngân hàng, cơ quan hoặc công ty" }
+reason = { en = "Anyone can type such a name. It does not prove who sent the message.", vi = "Ai cũng có thể gõ tên đó. Nó không chứng minh được người gửi là ai." }
+en = ["{organization}"]
+vi = ["{organization}"]
+
+[[rules]]
+id = "problem"
+weight = 1
+title = { en = "Reports a problem or asks you to confirm data", vi = "Báo sự cố hoặc yêu cầu xác nhận thông tin" }
+reason = { en = "Scammers invent a payment, a sign-in or a parcel so that you react at once. Check it in the official app.", vi = "Kẻ lừa đảo bịa ra giao dịch, lần đăng nhập hay bưu phẩm để bạn vội làm theo. Hãy kiểm tra trong ứng dụng chính thức." }
+en = ["if ... {not_you}", "if you {did_not} ... {do}", "{activity}", "payment ... {declined}", "card ... {declined}", "{undelivered}", "{unpaid} ... {bill}", "{device} ... virus", "{confirm} your {identity}", "reset your password"]
+vi = ["nếu không phải ... {you}", "{activity}", "{payment} ... {declined}", "{parcel} ... {undelivered}", "{unpaid}", "{unverified}", "{confirm} {identity}"]
+
+[[rules]]
+id = "link"
+weight = 2
+title = { en = "Contains a link or a QR code", vi = "Có đường link hoặc mã QR" }
+reason = { en = "Open the official app or type the address yourself instead of following a link or scanning a code.", vi = "Hãy mở ứng dụng chính thức hoặc tự gõ địa chỉ thay vì bấm vào link hay quét mã." }
+en = ["[link]", "qr code", "{open} {link_word}", "{open} on {link_word}"]
+vi = ["mã qr", "quét qr", "{open} {link_word}", "vào link"]
+
+[[rules]]
+id = "urgency"
+weight = 1
+title = { en = "Puts you under time pressure", vi = "Thúc ép về thời gian" }
+reason = { en = "Real organizations give you time to check.", vi = "Tổ chức thật luôn cho bạn thời gian để kiểm tra." }
+en = ["urgent", "urgently", "immediately", "act now", "right away", "within [number] {time}", "last chance", "final notice", "final warning", "final attempt", "last reminder", "today only", "expires today", "expires in"]
+vi = ["khẩn", "khẩn cấp", "gấp", "ngay lập tức", "ngay bây giờ", "ngay hôm nay", "trong hôm nay", "trong ngày hôm nay", "trước ngày mai", "trong vòng [number] {time}", "trong [number] {time}", "trước [number] {time}", "hạn chót", "thông báo lần cuối", "cơ hội cuối", "sẽ hết hạn"]
+unless_en = ["code ... expires in", "it expires in", "{secret} ... expires in"]
+unless_vi = ["hiệu lực ... [number] {time}", "hết hạn sau [number] {time}", "hết hạn trong [number] {time}"]
