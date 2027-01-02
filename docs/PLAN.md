@@ -22,7 +22,7 @@ change ⬜ to ✅.
 | 3. Backend and database | API, sign-in with three roles, saved cases, simulations, audit log | ✅ Done | ⬜ |
 | 4. Web app | Scan message, Saved samples, Safety guide, Model lab, Privacy, Audit log | ✅ Done | ⬜ |
 | 5. Android app | Home, Cases, Replay, Profile, Case review | ✅ Done, not yet tried on a real phone | ⬜ |
-| 6. Release and measurements | Docker, HTTPS, response times, database file | 🔶 In progress, 3 of 11 tasks | ⬜ |
+| 6. Release and measurements | Runs with and without Docker, HTTPS, response times, database file | 🔶 10 of 12 tasks done, the other two need the team | ⬜ |
 | 7. Extras | Vietnamese test messages, Vietnamese interface, Transformer | ⬜ To do, only after part 6 | ⬜ |
 | 8. Documents and videos | Report, documentation, test scenarios, two videos | ⬜ To do | ⬜ |
 
@@ -35,8 +35,8 @@ Run the commands in the project folder. `make` works on Linux and macOS. On Wind
 
 | Checked | Do this | You should see |
 |---|---|---|
-| ⬜ | `make test` | 235 tests pass: 136 for data, model and rules, 66 for the API, 13 for the web app, 20 for the Android app |
-| ⬜ | `make e2e` | 13 scenarios pass in Chrome |
+| ⬜ | `make setup`, then `make test` | 251 tests pass: 144 for data, model, rules and the start without Docker, 69 for the API, 14 for the web app, 24 for the Android app |
+| ⬜ | `make e2e` | 14 scenarios pass in Chrome |
 | ⬜ | `make e2e-mobile`, then connect a phone or start an emulator | `All tests passed` after 19 steps of the demo |
 
 ### Part 1. Data and model
@@ -87,22 +87,38 @@ Keep `make dev` running. Connect a phone by USB and run `make phone`.
 | ⬜ | **Replay**: tap a dot, then pinch to zoom | The message behind the dot and why it got its score |
 | ⬜ | On the phone, open Settings, Apps, MessageSafe, Permissions | No SMS permission |
 
+### Part 6. Release and measurements
+
+Stop `make dev` and start the system in Docker: `docker compose up -d --build --wait`.
+
+| Checked | Do this | You should see |
+|---|---|---|
+| ⬜ | Open <https://localhost:8443>, continue despite the warning, sign in, reload the page | You are still signed in, also in Safari |
+| ⬜ | Connect the app to the encrypted address, as described in [part 5 of the guide](RUN_GUIDE.md#encrypted-connection) | The app and the page **Privacy** show the same code. Afterwards **Profile** says `Encrypted: Yes, https` |
+| ⬜ | Analyze a message with the word `pineapple`, do not save it, then run `docker compose logs \| grep -c pineapple` and `docker compose exec -T db pg_dump -U messagesafe messagesafe \| grep -c pineapple` | `0` both times |
+| ⬜ | Save the same message as a case and run the second command again | Not `0`, which proves that the search works. Delete the case afterwards |
+| ⬜ | Load the database file as described in [database/README.md](../database/README.md) | 1019 messages |
+| ⬜ | `docker compose stop`, turn Wi-Fi off, then `docker compose up -d --wait` | Web and phone work as before, the phone through the USB cable |
+| ⬜ | `docker compose stop`, install uv as described in [part 3 of the guide](RUN_GUIDE.md#3-without-docker), then `uv run start.py` | `MessageSafe is running`. The web app and the app work as before, with an empty list of saved cases. `Ctrl + C` stops everything |
+| ⬜ | `make measure`, with nothing else running | `Same seed: 15 settings, each run 5 times, always gave the same result for every message`. On the main developer's laptop, 95% of the API calls took less than 0.1 seconds, and 95% of the pages less than about 0.5 seconds |
+
 ## 3. What is left
 
 ### Part 6. Release and measurements, until Sunday evening
 
 | Status | Task | How to check |
 |---|---|---|
-| ✅ | One command starts the whole system in Docker | `docker compose up -d --build --wait`, all 13 web scenarios pass |
-| ✅ | Guide for Windows, macOS and Linux | [English](RUN_GUIDE.md), [Vietnamese](RUN_GUIDE.vi.md) |
+| ✅ | One command starts the whole system in Docker | `docker compose up -d --build --wait`, all web scenarios pass |
+| ✅ | One command starts the whole system without Docker | `uv run start.py` works on a new Ubuntu 22.04 and 24.04 that has no Docker, Python or Node. All web scenarios pass |
+| ✅ | Guide for Windows, macOS and Linux, with and without Docker, and how to install Docker | [English](RUN_GUIDE.md), [Vietnamese](RUN_GUIDE.vi.md) |
 | ✅ | Setup from an empty folder | `make setup data train` gives the scores from part 1 |
-| ⬜ | HTTPS for web and app, both guides updated | Web and app work with an `https://` address, also in Safari |
-| ⬜ | Response times | Median and 95th percentile of the main API calls, and the render time of the web pages |
-| ⬜ | Same seed, same result | Repeated runs with one seed give the same result for every message |
-| ⬜ | Nothing stored without saving | Analyze a message with a unique word. The word is in neither the database nor the logs |
-| ⬜ | Database file in `database/` | It can be loaded into an empty PostgreSQL |
-| ⬜ | Demo without internet | With Wi-Fi off, all four scenarios work on web and phone |
-| ⬜ | Tried on a real phone, a Windows computer and a macOS computer | Parts 4 and 5 of this checklist |
+| ✅ | HTTPS for web and app, both guides updated | All 14 web scenarios pass over https in Chrome and in WebKit, the engine of Safari. The app signs in over https and refuses a certificate it does not know |
+| ✅ | Response times | `make measure`, saved in `artifacts/measurements/` |
+| ✅ | Same seed, same result | 15 settings, 5 times each, and the same again in Docker |
+| ✅ | Nothing stored without saving | The word of an analyzed message is in neither the database nor the logs |
+| ✅ | Database file in `database/` | It loads into an empty PostgreSQL 16 and 18. `make dump` writes it again |
+| ✅ | Demo without internet | All four scenarios work on web and phone while nothing can reach the internet |
+| ⬜ | Tried on a real phone, a Windows computer and a macOS computer, with and without Docker | Parts 4 to 6 of this checklist |
 | ⬜ | Final APK, code freeze | After Sunday evening, only bugs are fixed |
 
 ### Part 7. Extras, only after part 6, until Monday noon
@@ -153,9 +169,9 @@ If time runs short, drop them from the bottom.
 | Mobile: overview, warnings, details, timeline, zoom, other thresholds, saved result, no SMS access | Android app | ✅ |
 | Scenarios A, B1, B2, B3. The made-up Vietnamese message is marked DEMO and not used for accuracy | `make scenarios`, web and app | ✅ |
 | English interface, status shown with words and color | Web and app | ✅ |
-| TLS | HTTPS | ⬜ Part 6 |
-| API and render times, reproducibility | Measurements | ⬜ Part 6 |
-| Database | `database/` | ⬜ Part 6 |
+| TLS | <https://localhost:8443>, **Profile** in the app | ✅ |
+| API and render times, reproducibility | `make measure` | ✅ |
+| Database | [database/](../database/README.md) | ✅ |
 | Time to complete tasks on web and mobile | Timed tasks | ⬜ Part 8 |
 | Data documentation, API documentation, test scenarios, Word report, two videos | Documents | ⬜ Part 8 |
 | Optional: Transformer, results by language and scam type | Extras | ⬜ Part 7 |
