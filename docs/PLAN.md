@@ -18,11 +18,11 @@ change ⬜ to ✅.
 | Part | What it delivers | Status | Checked by the team |
 |---|---|---|---|
 | 1. Data and model | Clean UCI data, three compared models | ✅ Done | ⬜ |
-| 2. Scam warning rules | Ten rules for English and Vietnamese, four demo scenarios | ✅ Done | ⬜ |
+| 2. Scam warning rules | Eleven rules for English and Vietnamese, four demo scenarios | ✅ Done | ⬜ |
 | 3. Backend and database | API, sign-in with three roles, saved cases, simulations, audit log | ✅ Done | ⬜ |
 | 4. Web app | Scan message, Saved samples, Safety guide, Model lab, Privacy, Audit log | ✅ Done | ⬜ |
 | 5. Android app | Home, Cases, Replay, Profile, Case review | ✅ Done, not yet tried on a real phone | ⬜ |
-| 6. Release and measurements | Runs with and without Docker, HTTPS, response times, database file | 🔶 10 of 12 tasks done, the other two need the team | ⬜ |
+| 6. Release and measurements | Runs with and without Docker, HTTPS, response times, database file | 🔶 11 of 13 tasks done, the other two need the team | ⬜ |
 | 7. Extras | Vietnamese test messages, Vietnamese interface, Transformer | ⬜ To do, only after part 6 | ⬜ |
 | 8. Documents and videos | Report, documentation, test scenarios, two videos | ⬜ To do | ⬜ |
 
@@ -35,8 +35,8 @@ Run the commands in the project folder. `make` works on Linux and macOS. On Wind
 
 | Checked | Do this | You should see |
 |---|---|---|
-| ⬜ | `make setup`, then `make test` | 251 tests pass: 144 for data, model, rules and the start without Docker, 69 for the API, 14 for the web app, 24 for the Android app |
-| ⬜ | `make e2e` | 14 scenarios pass in Chrome |
+| ⬜ | `make setup`, then `make test` | 309 tests pass: 192 for data, model, rules and the start without Docker, 74 for the API, 14 for the web app, 29 for the Android app |
+| ⬜ | `make e2e` | 17 scenarios pass in Chrome |
 | ⬜ | `make e2e-mobile`, then connect a phone or start an emulator | `All tests passed` after 19 steps of the demo |
 
 ### Part 1. Data and model
@@ -51,8 +51,9 @@ Run the commands in the project folder. `make` works on Linux and macOS. On Wind
 
 | Checked | Do this | You should see |
 |---|---|---|
-| ⬜ | `make scenarios` | A: Low, no action needed. B1: High, caution. B2: not enough evidence. B3: no spam score, but a scam warning |
+| ⬜ | `make scenarios` | A: Low, no clear warning signs. B1: High, caution. B2: not enough evidence. B3: no spam score, but a scam warning |
 | ⬜ | `make analyze TEXT="Your OTP code is 482913. Never share it with anyone."` | `no warning`, because a real OTP message is not a scam |
+| ⬜ | `make analyze TEXT="Please buy 3 Apple gift cards and send me the codes"` | `WARNING`, because the message asks for money |
 | ⬜ | `make rules` | One false alarm in 900 normal test messages |
 
 ### Part 3. Backend and database
@@ -71,8 +72,10 @@ Keep `make dev` running and open <http://localhost:5173>.
 | Checked | Do this | You should see |
 |---|---|---|
 | ⬜ | **Scan message**: choose each of the four samples and press **Analyze sample** | The same four results as in part 2 |
-| ⬜ | Analyze your own message with a phone number in it, press **Save case**, open it in **Saved samples** | The number is replaced with `[PHONE]` |
+| ⬜ | Analyze `Call 0900 000 000, the code is 839-201`, press **Save case**, open it in **Saved samples** | The saved text is `Call [PHONE], the code is [CODE]` |
 | ⬜ | Press **Clear message**, then **Delete case** | First only the text disappears, then the whole case |
+| ⬜ | In **Scan message**, go to page 3 of the history, then press **Start replay** | The list fills up again from the first page and never stays empty |
+| ⬜ | Open **Model lab** and read **What the app shows for these messages** | A person decides about 55 of 1,019 messages, or 5.4% |
 | ⬜ | As `analyst`, open **Model lab**, then **Simulation**. Set **High from** to 99 and press **Run simulation** | 10 messages need review instead of 7, and `3 messages changed` |
 | ⬜ | As `viewer`, open the same page | No simulation can be started, and the menu has no **Audit log** |
 
@@ -85,6 +88,7 @@ Keep `make dev` running. Connect a phone by USB and run `make phone`.
 | ⬜ | Sign in and analyze the four samples | The same results as in the web app |
 | ⬜ | Save a case on the phone and open it in the web app with the same account | The same score, run ID and model version |
 | ⬜ | **Replay**: tap a dot, then pinch to zoom | The message behind the dot and why it got its score |
+| ⬜ | In the settings of the phone, choose a larger font size and open every tab of the app | No word is cut in two and nothing runs out of the screen |
 | ⬜ | On the phone, open Settings, Apps, MessageSafe, Permissions | No SMS permission |
 
 ### Part 6. Release and measurements
@@ -97,6 +101,7 @@ Stop `make dev` and start the system in Docker: `docker compose up -d --build --
 | ⬜ | Connect the app to the encrypted address, as described in [part 5 of the guide](RUN_GUIDE.md#encrypted-connection) | The app and the page **Privacy** show the same code. Afterwards **Profile** says `Encrypted: Yes, https` |
 | ⬜ | Analyze a message with the word `pineapple`, do not save it, then run `docker compose logs \| grep -c pineapple` and `docker compose exec -T db pg_dump -U messagesafe messagesafe \| grep -c pineapple` | `0` both times |
 | ⬜ | Save the same message as a case and run the second command again | Not `0`, which proves that the search works. Delete the case afterwards |
+| ⬜ | `curl -skI https://localhost:8443 \| grep -i content-security-policy` | One line with `default-src 'self'`: the browser may only load files from MessageSafe itself |
 | ⬜ | Load the database file as described in [database/README.md](../database/README.md) | 1019 messages |
 | ⬜ | `docker compose stop`, turn Wi-Fi off, then `docker compose up -d --wait` | Web and phone work as before, the phone through the USB cable |
 | ⬜ | `docker compose stop`, install uv as described in [part 3 of the guide](RUN_GUIDE.md#3-without-docker), then `uv run start.py` | `MessageSafe is running`. The web app and the app work as before, with an empty list of saved cases. `Ctrl + C` stops everything |
@@ -118,6 +123,7 @@ Stop `make dev` and start the system in Docker: `docker compose up -d --build --
 | ✅ | Nothing stored without saving | The word of an analyzed message is in neither the database nor the logs |
 | ✅ | Database file in `database/` | It loads into an empty PostgreSQL 16 and 18. `make dump` writes it again |
 | ✅ | Demo without internet | All four scenarios work on web and phone while nothing can reach the internet |
+| ✅ | Problems found in the review of 2 January | Missed scams, two numbers in the model lab, an empty history page, masking, large text on phones, browser security. Each has a check in section 2 |
 | ⬜ | Tried on a real phone, a Windows computer and a macOS computer, with and without Docker | Parts 4 to 6 of this checklist |
 | ⬜ | Final APK, code freeze | After Sunday evening, only bugs are fixed |
 
@@ -127,7 +133,7 @@ If time runs short, drop them from the bottom.
 
 | Status | Task | How to check |
 |---|---|---|
-| ⬜ | Measure the rules on real Vietnamese messages | Scams caught per type, false alarms, agreement of the two labelers. Needs 100 [labeled messages](../data/vi_labeled/LABELING_GUIDE.md) |
+| ⬜ | Measure the rules on real Vietnamese messages | Scams caught per type, false alarms, agreement of the two labelers. Needs 100 [labeled messages](../data/vi_labeled/LABELING_GUIDE.md). Rules v2 stay unchanged from now on: after a change made with these messages in mind, the result would look better than it is |
 | ⬜ | Vietnamese interface | EN/VI switch in web and app, English stays the default |
 | ⬜ | Small Transformer | One more row in the model comparison, measured on the same test messages |
 
