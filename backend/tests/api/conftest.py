@@ -17,6 +17,7 @@ from messagesafe.api.fresh_db import create_fresh_db
 from messagesafe.api.main import app
 from messagesafe.api.settings import get_settings
 from messagesafe.api.tables import Base
+from messagesafe.rules import RULES_VERSION
 
 
 @pytest.fixture(scope="session")
@@ -40,7 +41,7 @@ def clean_up(database):
     security.limiter.__init__()
     with Session(get_engine()) as db:
         for statement in ("DELETE FROM cases", "DELETE FROM runs WHERE owner_id IS NOT NULL", "DELETE FROM sessions", "DELETE FROM audit_log",
-                          "DELETE FROM ruleset_revisions WHERE version <> 'v1'", "UPDATE users SET role = username, active = true"):
+                          f"DELETE FROM ruleset_revisions WHERE version <> '{RULES_VERSION}'", "UPDATE users SET role = username, active = true"):
             db.execute(text(statement))
         db.commit()
 
