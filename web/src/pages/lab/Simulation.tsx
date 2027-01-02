@@ -340,7 +340,7 @@ function Compare({ a, b, onOpen }: { a: number; b: number; onOpen: (position: nu
   const data: Comparison = result.data;
   return (
     <Card title={t.sim.compareTitle(data.a.code, data.b.code)}>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,23rem)_minmax(0,1fr)]">
+      <div className="grid gap-6 2xl:grid-cols-[minmax(0,23rem)_minmax(0,1fr)]">
         <table className="w-full self-start">
           <thead className="bg-page text-right text-sm text-soft">
             <tr>
@@ -376,6 +376,13 @@ function Compare({ a, b, onOpen }: { a: number; b: number; onOpen: (position: nu
               <th scope="row" className="px-3 pb-2 text-left font-medium">{t.lab.model}</th>
               {[data.a, data.b].map((r, i) => (
                 <td key={i} className="px-2 pb-2">{t.modelShort[r.settings.model]}</td>
+              ))}
+              <td />
+            </tr>
+            <tr className="text-sm text-soft">
+              <th scope="row" className="px-3 pb-2 text-left font-medium">{t.sim.rules}</th>
+              {[data.a, data.b].map((r, i) => (
+                <td key={i} className="px-2 pb-2">{r.versions.ruleset_version}</td>
               ))}
               <td />
             </tr>
@@ -456,12 +463,12 @@ function CostCurve({ result, current, onUse }: CostProps) {
     [t.sim.optionSuggested, result.suggested],
     [t.sim.optionCheapest, result.cheapest],
     [t.sim.optionDefault, result.default],
-    [t.sim.optionNoReview, result.no_review],
+    [t.sim.optionNoRange, result.no_range],
   ] as const;
   return (
     <Card title={t.sim.costTitle}>
       <p className="mb-3 max-w-[75ch] text-soft">{t.sim.costText(number(100 * result.suggested.low), number(100 * result.suggested.high), number(result.messages))}</p>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <Chart
           label={t.sim.costTitle}
           option={option}
@@ -503,7 +510,7 @@ function CostCurve({ result, current, onUse }: CostProps) {
               ))}
             </tbody>
           </table>
-          <p className="mt-2 text-sm text-soft">{t.sim.costNoteLong}</p>
+          <p className="mt-2 text-sm text-soft">{t.sim.costNoteLong} {t.sim.withoutScore(result.without_score, number(result.messages))}</p>
         </div>
       </div>
     </Card>
