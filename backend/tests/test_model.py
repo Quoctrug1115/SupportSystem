@@ -67,4 +67,4 @@ def test_training_again_gives_the_same_numbers(messages, tmp_path):
     if not saved.exists():
         pytest.skip("No trained model yet. Run `make train` first.")
     again, _ = train.run(tmp_path)
-    _close(json.loads(saved.read_text()), json.loads(json.dumps(again)))
+    _close(json.loads(saved.read_text(encoding="utf-8")), json.loads(json.dumps(again)))
