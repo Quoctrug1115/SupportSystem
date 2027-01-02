@@ -87,7 +87,7 @@ Future<void> _demo(WidgetTester tester) async {
 
   // Scenarios A, B1, B2, B3: the same results as in the web app
   for (final (id, sample, action, level, score, warning) in [
-    ('A', 'Everyday English message', 'No action needed', 'Low', '1 / 100', false),
+    ('A', 'Everyday English message', 'No clear warning signs', 'Low', '1 / 100', false),
     ('B1', 'English prize spam', 'Caution: check the source', 'High', '99 / 100', true),
     ('B2', 'Too short to judge', 'Review it yourself', 'Not enough evidence', '—', false),
     ('B3', 'Fake bank asking for an OTP, in Vietnamese', 'Verify the source', 'Not enough evidence', '—', true),
