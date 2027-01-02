@@ -1,0 +1,121 @@
+{
+ "measured_on": "2027-01-02",
+ "computer": {
+  "processor": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "cores": 12,
+  "memory_gb": 15,
+  "system": "linux",
+  "browser": "Chrome 159.0.8154.112"
+ },
+ "api": {
+  "Sign in": {
+   "times": 20,
+   "median_ms": 76.5,
+   "p95_ms": 90.1
+  },
+  "Analyze a message": {
+   "times": 100,
+   "median_ms": 11.5,
+   "p95_ms": 16.5
+  },
+  "Save a case": {
+   "times": 40,
+   "median_ms": 17.2,
+   "p95_ms": 26.2
+  },
+  "List of saved cases": {
+   "times": 100,
+   "median_ms": 11.8,
+   "p95_ms": 17.7
+  },
+  "New simulation, 160 messages": {
+   "times": 40,
+   "median_ms": 38.8,
+   "p95_ms": 55
+  },
+  "All messages of a simulation": {
+   "times": 60,
+   "median_ms": 16,
+   "p95_ms": 23.4
+  },
+  "Compare two simulations": {
+   "times": 60,
+   "median_ms": 15.4,
+   "p95_ms": 26.4
+  },
+  "Repeat with 30 seeds": {
+   "times": 20,
+   "median_ms": 27,
+   "p95_ms": 36.7
+  },
+  "Suggest thresholds": {
+   "times": 20,
+   "median_ms": 37.7,
+   "p95_ms": 42.3
+  },
+  "Model results": {
+   "times": 60,
+   "median_ms": 12.9,
+   "p95_ms": 17.7
+  }
+ },
+ "web": {
+  "Open Scan message": {
+   "times": 15,
+   "median_ms": 175.7,
+   "p95_ms": 247.4
+  },
+  "Open My cases": {
+   "times": 15,
+   "median_ms": 120.7,
+   "p95_ms": 152.1
+  },
+  "Open Safety guide": {
+   "times": 15,
+   "median_ms": 69.1,
+   "p95_ms": 138.5
+  },
+  "Open Test results": {
+   "times": 15,
+   "median_ms": 422,
+   "p95_ms": 441.2
+  },
+  "Open Simulation": {
+   "times": 15,
+   "median_ms": 465.2,
+   "p95_ms": 527.7
+  },
+  "Press Analyze sample": {
+   "times": 15,
+   "median_ms": 32.2,
+   "p95_ms": 48.1
+  },
+  "Press Run simulation": {
+   "times": 15,
+   "median_ms": 193.5,
+   "p95_ms": 259.9
+  }
+ },
+ "same_seed": {
+  "model_version": "v1",
+  "ruleset_version": "v1",
+  "repeats": 5,
+  "result_codes": {
+   "nb, seed 42": "4095b85a1a7d01c6",
+   "nb, seed 1": "250459db76f5054a",
+   "nb, seed 2": "bde3521285573932",
+   "nb, seed 3": "7fa011c7d7ecc431",
+   "nb, seed 2027": "6db54a74d215a96b",
+   "logreg, seed 42": "f413b6876e6a3612",
+   "logreg, seed 1": "11a49077302d96b1",
+   "logreg, seed 2": "1228caa39885bf34",
+   "logreg, seed 3": "b3b1b80d21c0986e",
+   "logreg, seed 2027": "65df219e96a881af",
+   "svm, seed 42": "1d926c9b335277d1",
+   "svm, seed 1": "cf34a1341b769ee4",
+   "svm, seed 2": "db396f4eb9a105ec",
+   "svm, seed 3": "cf39ae2b02fa0035",
+   "svm, seed 2027": "e94c27b1ae5bf862"
+  }
+ }
+}
