@@ -2,10 +2,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Ban, Check, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { api, ok } from "../api/client";
-import { useCaseSummary, useDevices } from "../api/queries";
+import { useCaseSummary, useCertificate, useDevices } from "../api/queries";
 import { Button, Card, Confirm, Loading, PageTitle, Problem, useToast } from "../components/ui";
 import { useText } from "../i18n";
-import { dateTime } from "../lib/format";
+import { certificateCode, dateTime } from "../lib/format";
 
 export function Privacy() {
   const t = useText();
@@ -20,7 +20,10 @@ export function Privacy() {
           <Facts facts={t.privacy.stored} icon={<Check className="mt-1 size-4 shrink-0 text-low" aria-hidden />} />
         </Card>
         <Devices />
-        <MyData />
+        <div className="grid gap-4">
+          <MyData />
+          <AppConnection />
+        </div>
       </div>
     </>
   );
@@ -69,6 +72,19 @@ function Devices() {
           </li>
         ))}
       </ul>
+    </Card>
+  );
+}
+
+/** The app cannot know the certificate of this computer, so the user compares the two codes once. */
+function AppConnection() {
+  const t = useText();
+  const certificate = useCertificate().data;
+  if (!certificate) return null;
+  return (
+    <Card title={t.privacy.appTitle}>
+      <p className="text-soft">{t.privacy.appText}</p>
+      <p className="mt-3 text-xl font-semibold tabular-nums">{certificateCode(certificate)}</p>
     </Card>
   );
 }
