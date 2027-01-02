@@ -6,6 +6,16 @@ import { api, ok } from "./client";
 
 type Query<P extends keyof paths> = paths[P] extends { get: { parameters: { query?: infer Q } } } ? Q : never;
 
+/** SHA-256 of the certificate for https. Only the web server in Docker has one, `make dev` does not. */
+export const useCertificate = () =>
+  useQuery({
+    queryKey: ["certificate"],
+    queryFn: async () => {
+      const answer = await fetch("/certificate.json");
+      return answer.headers.get("Content-Type")?.includes("json") ? ((await answer.json()) as { sha256: string }).sha256 : null;
+    },
+  });
+
 export const useSamples = () => useQuery({ queryKey: ["samples"], queryFn: () => ok(api.GET("/api/v1/samples")) });
 
 export const useSampleAnalysis = (sampleId: string | null, model?: "nb" | "logreg" | "svm") =>
