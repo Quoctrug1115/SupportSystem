@@ -185,8 +185,8 @@ def run(out_dir: Path) -> tuple[dict, dict]:
         "validation": evaluate_split(held_out[held_out["split"] == "validation"], low, high, default, costs),
         "test": evaluate_split(held_out[held_out["split"] == "test"], low, high, default, costs),
     })
-    (out_dir / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=1) + "\n")
-    (out_dir / "timing.json").write_text(json.dumps(_rounded(timing), indent=1) + "\n")
+    (out_dir / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (out_dir / "timing.json").write_text(json.dumps(_rounded(timing), indent=1) + "\n", encoding="utf-8")
     return metrics, timing
 
 
