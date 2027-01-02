@@ -296,3 +296,19 @@ make dev       # starts everything, stop with Ctrl+C
 | `This is a different server, or it has a new certificate` | You changed between with and without Docker, or started from zero. On the sign-in page, choose **Change**, **Save**, and compare the code again. |
 | `adb devices` shows no phone, or `unauthorized` | Unlock the phone and accept the question. On Windows, some phones need a [USB driver](https://developer.android.com/studio/run/oem-usb). |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | Remove the old MessageSafe app from the phone, then install again. |
+
+## Sources
+
+All pages were opened on 2 January 2027. The steps for Windows and macOS follow these pages. So far, we have tried this guide
+only on Linux.
+
+| Source | Used for |
+|---|---|
+| Docker: [Windows](https://docs.docker.com/desktop/setup/install/windows-install/), [macOS](https://docs.docker.com/desktop/setup/install/mac-install/), [Ubuntu](https://docs.docker.com/engine/install/ubuntu/), [after the installation on Linux](https://docs.docker.com/engine/install/linux-postinstall/), [troubleshooting](https://docs.docker.com/desktop/troubleshoot-and-support/troubleshoot/topics/) | Part 2: requirements and installation. Windows Home is enough, because MessageSafe only uses Linux containers |
+| Microsoft: [virtualization](https://support.microsoft.com/windows/enable-virtualization-on-windows-c5578302-6e43-4b4b-a449-8ced115f58e1), [WSL commands](https://learn.microsoft.com/en-us/windows/wsl/basic-commands) | Parts 2 and 6: what Docker needs on Windows, and Ubuntu inside Windows |
+| uv: [installation](https://docs.astral.sh/uv/getting-started/installation/), [running scripts](https://docs.astral.sh/uv/guides/scripts/) | Part 3: installing uv, and why `uv run start.py` is enough |
+| [Certificates for localhost](https://letsencrypt.org/docs/certificates-for-localhost/), Let's Encrypt | Part 4: no authority can issue a certificate for this address, so the computer makes its own |
+| [Bug 231035](https://bugs.webkit.org/show_bug.cgi?id=231035), WebKit | Part 4: why Safari does not keep the sign-in on <http://localhost:5173> |
+| Android Developers: [adb](https://developer.android.com/tools/releases/platform-tools), [developer options](https://developer.android.com/studio/debug/dev-options), [USB drivers](https://developer.android.com/studio/run/oem-usb) | Part 5: connecting the phone |
+| [winget](https://github.com/microsoft/winget-pkgs/tree/master/manifests/g/Google/PlatformTools), [Homebrew](https://formulae.brew.sh/cask/android-platform-tools) | Part 5: the commands that install `adb` |
+| [Git for Windows](https://git-scm.com/downloads/win), [Node.js](https://nodejs.org/en/download), [Python 3.12 on Homebrew](https://formulae.brew.sh/formula/python@3.12) | Parts 1 and 6: other programs to install |
