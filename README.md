@@ -10,8 +10,13 @@ What is finished, how to check it and what is left: [docs/PLAN.md](docs/PLAN.md)
 
 ## Run the system
 
-**On Windows, macOS or Linux, with Docker only:** follow [docs/RUN_GUIDE.md](docs/RUN_GUIDE.md)
-([tiếng Việt](docs/RUN_GUIDE.vi.md)). It also covers the Android app and common problems.
+**On Windows, macOS or Linux:** follow [docs/RUN_GUIDE.md](docs/RUN_GUIDE.md) ([tiếng Việt](docs/RUN_GUIDE.vi.md)).
+MessageSafe runs with Docker, or without it. The guide explains both, how to install Docker, the Android app and common
+problems. In short:
+
+| With Docker | Without Docker, only with [uv](https://docs.astral.sh/uv/) |
+|---|---|
+| `docker compose -f setup.yml run --rm setup` (once), then `docker compose up -d --build --wait` | `uv run start.py` |
 
 **To change the code, on Linux or macOS:** you need `make`, Python 3.12, Node 24.15 or newer, and Docker.
 
@@ -20,7 +25,8 @@ make setup     # install the Python and web packages (once)
 make dev       # start the database, the API and the web app, stop with Ctrl+C
 ```
 
-Open <http://localhost:5173>. The API documentation is at <http://localhost:8000/docs>.
+Open <http://localhost:5173>. The API documentation is at <http://localhost:8000/docs>. All ways except `make dev` also
+have the encrypted address <https://localhost:8443>.
 
 The first start creates a file `.env` with random passwords. Three demo accounts share the password
 `DEMO_PASSWORD` from that file:
@@ -69,6 +75,7 @@ make rules                           # how often the scam rules fire on UCI mess
 make test         # Python, API, web and app (needs `make data` once)
 make e2e          # the demo scenarios in Chrome
 make e2e-mobile   # the demo scenarios on a phone or emulator
+make measure      # response times, and that the same seed gives the same result
 ```
 
 The tests create their own databases and never touch your data.
@@ -103,6 +110,9 @@ cost. Every result carries its run ID and the versions of data, model and rules.
 - "Clear" removes the text of a case, "Delete" removes the whole case.
 - Sign-in tokens are valid for 15 minutes. The token that renews them changes with every use and ends with sign-out.
 - Saving, changing and deleting are written to an audit log, without message text.
+- Every address without encryption works only on the computer itself. Other devices can only connect over https, and only
+  if `.env` allows it. Each computer makes its own certificate. The app accepts it after the user has compared its code,
+  and refuses every other one.
 
 ## Folders
 
@@ -123,12 +133,15 @@ cost. Every result carries its run ID and the versions of data, model and rules.
 | `backend/alembic/` | Versions of the database structure |
 | `web/` | React app. Pages are in `web/src/pages`, all texts in `web/src/locales` |
 | `mobile/` | Flutter app. Screens are in `mobile/lib/screens`, all texts in `mobile/lib/texts.dart` |
+| `database/` | The database as a file for PostgreSQL, and how to load it |
 | `docs/` | Plan and checklist, and how to run the project (English and Vietnamese) |
 | `docker-compose.yml`, `setup.yml` | The whole system in Docker, and the creation of `.env` without Python |
+| `start.py`, `start.py.lock` | The whole system without Docker, and the exact versions of its packages. The code is in `backend/messagesafe/api/local.py` |
 | `data/processed/` | Processed data and a manifest describing its version |
 | `data/samples/` | Demo messages. Made-up ones are marked and never used for metrics |
 | `data/vi_labeled/` | Templates and a guide (English and Vietnamese) for labeling Vietnamese messages |
 | `artifacts/v1/` | The three models, metrics, rule report, and predictions on validation and test |
+| `artifacts/measurements/` | Response times, and the result code of each measured seed |
 
 ## Data source
 
