@@ -18,3 +18,6 @@ export function clock(seconds: number): string {
   const two = (n: number) => String(n).padStart(2, "0");
   return `${Math.floor(seconds / 3600)}:${two(Math.floor(seconds / 60) % 60)}:${two(seconds % 60)}`;
 }
+
+/** The beginning of a SHA-256 in groups of four, written exactly as in the Android app. */
+export const certificateCode = (sha256: string) => sha256.slice(0, 20).match(/.{4}/g)?.join(" ");
