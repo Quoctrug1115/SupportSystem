@@ -44,6 +44,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 FactRow(t.username, user.username),
                 FactRow(t.roleName, t.role(user.role)),
                 FactRow(t.server, Uri.parse(api.server).authority),
+                FactRow(t.encrypted, t.isEncrypted(api.server.startsWith('https:'))),
                 const SizedBox(height: 10),
                 SizedBox(width: double.infinity, child: WorkButton(label: t.signOut, icon: Icons.logout, primary: false, onPressed: api.signOut)),
               ],
