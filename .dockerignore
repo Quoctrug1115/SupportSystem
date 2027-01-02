@@ -1,0 +1,10 @@
+# Only what the API needs gets into its image. Never .env and never the collected messages in data/vi_labeled.
+*
+!backend/pyproject.toml
+!backend/alembic.ini
+!backend/alembic
+!backend/messagesafe
+!artifacts
+!data/processed
+!data/samples
+**/__pycache__
