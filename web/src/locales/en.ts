@@ -251,6 +251,8 @@ export const en = {
     client: { web: "Web browser", mobile: "Mobile app", docs: "API page" },
     since: (date: string) => `Since ${date}`,
     thisDevice: "This device",
+    appTitle: "Encrypted connection for the Android app",
+    appText: "On the sign-in page of the app, choose Change and enter https://localhost:8443. The app shows a code. Continue only if it is this one:",
     dataTitle: "Your data",
     dataText: (n: number) => `You have ${plural(n, "saved case")}. You can delete all your cases and simulation runs at once.`,
   },
