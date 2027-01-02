@@ -95,7 +95,7 @@ class RuleSet:
 
     @classmethod
     def load(cls, path: Path = RESOURCES / "ruleset_v1.toml") -> "RuleSet":
-        return cls(tomllib.loads(path.read_text()))
+        return cls(tomllib.loads(path.read_text(encoding="utf-8")))
 
     def with_settings(self, settings: dict[str, dict], version: str) -> "RuleSet":
         """A copy where some rules are switched off or have another weight.
