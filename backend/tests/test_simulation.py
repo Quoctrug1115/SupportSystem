@@ -12,7 +12,7 @@ from messagesafe.paths import PROCESSED_DIR
 @pytest.fixture(scope="module")
 def pool(messages):
     analyzer = Analyzer.load()
-    rows = json.loads((PROCESSED_DIR / "simulation_pool.json").read_text())
+    rows = json.loads((PROCESSED_DIR / "simulation_pool.json").read_text(encoding="utf-8"))
     return [sim.judge(analyzer, r["msg_id"], r["label"], r["text"]) for r in rows]
 
 
