@@ -67,13 +67,12 @@ class _ReplayScreenState extends State<ReplayScreen> {
           spacing: 12,
           children: [
             Semantics(header: true, child: Text(t.replay, style: style.headlineSmall)),
-            DropdownButtonFormField<int>(
+            Picker<int>(
               key: ValueKey(data.run.id),
-              initialValue: data.run.id,
-              isExpanded: true,
-              style: style.bodyLarge,
-              decoration: InputDecoration(labelText: t.run, fillColor: Colors.white),
-              items: [for (final run in data.runs) DropdownMenuItem(value: run.id, child: Text(t.runName(run.code, run.owner)))],
+              label: t.run,
+              value: data.run.id,
+              options: {for (final run in data.runs) run.id: t.runName(run.code, run.owner)},
+              fillColor: Colors.white,
               onChanged: (id) => setState(() {
                 _runId = id;
                 _comparison = null;
@@ -139,6 +138,12 @@ class _PlayerState extends State<_Player> {
     final shown = widget.items.where((item) => item.atSeconds <= _now).length;
     final arrived = widget.items.take(shown).toList();
     int count(bool Function(RunItem) test) => arrived.where(test).length;
+    final numbers = [
+      (shown, t.messages),
+      (count((item) => item.level == Level.high), t.spamSignals),
+      (count((item) => item.needsReview), t.needsReview),
+      (count((item) => item.warned), t.scamWarnings),
+    ];
     return Section(
       title: t.timeline,
       children: [
@@ -160,23 +165,13 @@ class _PlayerState extends State<_Player> {
         ),
         Text(t.simulatedTime(_clock(_now)), style: style.bodySmall),
         const SizedBox(height: 10),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        NumberTiles(
+          names: [for (final (_, name) in numbers) name],
           spacing: 12,
-          children: [
-            for (final (value, name) in [
-              (shown, t.messages),
-              (count((item) => item.level == Level.high), t.spamSignals),
-              (count((item) => item.needsReview), t.needsReview),
-              (count((item) => item.warned), t.scamWarnings),
-            ])
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [Text('$value', style: style.titleLarge), Text(name, style: style.bodySmall)],
-                ),
-              ),
-          ],
+          tile: (i) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [Text('${numbers[i].$1}', style: style.titleLarge), Text(numbers[i].$2, style: style.bodySmall)],
+          ),
         ),
         const SizedBox(height: 14),
         Timeline(
@@ -291,12 +286,10 @@ class _SettingsState extends State<_Settings> {
       children: [
         Text(widget.enabled ? t.sameMessages : t.needsAnalyst, style: style.bodySmall),
         const SizedBox(height: 14),
-        DropdownButtonFormField<ModelKey>(
-          initialValue: _draft.model,
-          isExpanded: true,
-          style: style.bodyLarge,
-          decoration: InputDecoration(labelText: t.modelName),
-          items: [for (final model in ModelKey.values) DropdownMenuItem(value: model, child: Text(t.model(model)))],
+        Picker<ModelKey>(
+          label: t.modelName,
+          value: _draft.model,
+          options: {for (final model in ModelKey.values) model: t.model(model)},
           onChanged: widget.enabled ? (model) => setState(() => _draft = _draft.change(model: model)) : null,
         ),
         const SizedBox(height: 14),
@@ -348,7 +341,12 @@ class _ComparisonCardState extends State<_ComparisonCard> {
       (t.costPerMessage, widget.comparison.costBefore, widget.comparison.costAfter, -1),
     ];
     String number(num value) => value is int ? '$value' : value.toStringAsFixed(3);
-    Widget cell(String text, {TextStyle? style}) => Padding(padding: const EdgeInsets.symmetric(vertical: 7), child: Text(text, textAlign: TextAlign.right, style: style));
+    // A column has no space for very large text, so a number gets smaller instead of being cut in two.
+    Widget cell(String text, {TextStyle? style}) => Padding(
+      padding: const EdgeInsets.fromLTRB(6, 7, 0, 7),
+      child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerRight, child: Text(text, style: style)),
+    );
+    Widget name(String text, {TextStyle? style}) => MediaQuery.withClampedTextScaling(maxScaleFactor: 1.5, child: Text(text, style: style));
     return Section(
       title: t.compared(after.code, before.code),
       children: [
@@ -358,15 +356,23 @@ class _ComparisonCardState extends State<_ComparisonCard> {
           defaultVerticalAlignment: TableCellVerticalAlignment.middle,
           children: [
             TableRow(children: [const SizedBox.shrink(), cell(before.code, style: style.bodySmall), cell(after.code, style: style.bodySmall), cell(t.difference, style: style.bodySmall)]),
-            for (final (name, was, now, better) in rows)
+            for (final (measure, was, now, better) in rows)
               TableRow(
                 children: [
-                  Text(name),
+                  name(measure),
                   cell(number(was)),
                   cell(number(now)),
                   cell(_signed(now - was), style: TextStyle(fontWeight: FontWeight.w600, color: switch ((now - was) * better) { > 0 => AppColors.low, < 0 => AppColors.high, _ => AppColors.ink })),
                 ],
               ),
+            TableRow(
+              children: [
+                name(t.rulesVersion, style: style.bodySmall),
+                cell(before.versions.rules, style: style.bodySmall),
+                cell(after.versions.rules, style: style.bodySmall),
+                const SizedBox.shrink(),
+              ],
+            ),
           ],
         ),
         const SizedBox(height: 14),
