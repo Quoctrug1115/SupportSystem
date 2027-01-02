@@ -1,7 +1,7 @@
 """Scam warning signs: a readable list of phrases matched against the words of a message.
 
 The rules know nothing about the spam score and never change it. The phrase syntax is explained at
-the top of resources/ruleset_v1.toml.
+the top of each rule file in resources/. Older files stay, because saved cases and runs refer to them.
 """
 
 import copy
@@ -9,11 +9,13 @@ import re
 import tomllib
 from bisect import bisect_left, bisect_right
 from dataclasses import dataclass, replace
+from functools import lru_cache
 from pathlib import Path
 
 from .textnorm import DISPLAY, Token, fold
 
 RESOURCES = Path(__file__).parent / "resources"
+RULES_VERSION = "v2"
 
 _GAP = r"(?:[^ |]+ ){0,5}"
 _SENTENCE_END = re.compile(r"[.!?;|]")
@@ -79,6 +81,12 @@ def _compile(phrase: str, lists: dict[str, list[str]]) -> list[re.Pattern]:
     return patterns
 
 
+@lru_cache
+def rule_file(version: str = RULES_VERSION) -> dict:
+    """The rules as written. A change by an admin, such as "v2-r3", belongs to the file "v2"."""
+    return tomllib.loads((RESOURCES / f"ruleset_{version.split('-')[0]}.toml").read_text(encoding="utf-8"))
+
+
 class RuleSet:
     def __init__(self, data: dict):
         self.version: str = data["version"]
@@ -94,8 +102,8 @@ class RuleSet:
         ]
 
     @classmethod
-    def load(cls, path: Path = RESOURCES / "ruleset_v1.toml") -> "RuleSet":
-        return cls(tomllib.loads(path.read_text(encoding="utf-8")))
+    def load(cls, version: str = RULES_VERSION) -> "RuleSet":
+        return cls(rule_file(version))
 
     def with_settings(self, settings: dict[str, dict], version: str) -> "RuleSet":
         """A copy where some rules are switched off or have another weight.
