@@ -111,9 +111,10 @@ Stop `make dev` and start the system in Docker: `docker compose up -d --build --
 
 | Checked | Do this | You should see |
 |---|---|---|
-| ⬜ | Start from zero and go through the [demo script](DEMO_SCRIPT.md) | Every number is as written. It takes about 11 minutes |
+| ⬜ | Start from zero and go through the demo script, [in Vietnamese](DEMO_SCRIPT.vi.md) or [in English](DEMO_SCRIPT.md) | Every number is as written. It takes about 11 minutes |
 | ⬜ | Run the commands in [part 2 of the API documentation](API.md#2-a-first-try) | The last answer contains `"needs_review":10` |
-| ⬜ | Do the scenarios S1 to S10 and C1 to C6 in the [test scenarios](TEST_SCENARIOS.md#2-scenarios) | The results in the third column |
+| ⬜ | Do the scenarios S1 to S10 and C1 to C6 in the test scenarios, [in Vietnamese](TEST_SCENARIOS.vi.md#2-các-kịch-bản) or [in English](TEST_SCENARIOS.md#2-scenarios) | The results in the third column |
+| ⬜ | Open the last section of the data, API, test, demo, run and labeling documents, in both languages | The pages that we looked up, what each was used for, and a link that opens |
 
 ## 3. What is left
 
@@ -150,11 +151,11 @@ If time runs short, drop them from the bottom.
 | Status | Deliverable | Who |
 |---|---|---|
 | ⬜ | Word report. First ask the lecturer about its language and template | Main developer |
-| ✅ | [Data documentation](DATA.md) | Main developer |
-| ✅ | [API documentation](API.md). The live version is at <http://localhost:8000/docs> | Main developer |
-| ✅ | [Test scenarios](TEST_SCENARIOS.md) | Main developer |
-| ✅ | [Demo script](DEMO_SCRIPT.md), with likely questions and answers | Main developer |
-| ⬜ | Timed tasks: 3 to 5 people do 3 tasks on web and phone. [Instructions and empty table](TEST_SCENARIOS.md#4-timed-tasks) | Other members |
+| ✅ | [Data documentation](DATA.md) ([in Vietnamese](DATA.vi.md)) | Main developer |
+| ✅ | [API documentation](API.md) ([in Vietnamese](API.vi.md)). The live version is at <http://localhost:8000/docs> | Main developer |
+| ✅ | [Test scenarios](TEST_SCENARIOS.md) ([in Vietnamese](TEST_SCENARIOS.vi.md)) | Main developer |
+| ✅ | [Demo script](DEMO_SCRIPT.md) ([in Vietnamese](DEMO_SCRIPT.vi.md)), with likely questions and answers | Main developer |
+| ⬜ | Timed tasks: 3 to 5 people do 3 tasks on web and phone. Instructions and empty table [in Vietnamese](TEST_SCENARIOS.vi.md#4-đo-thời-gian-làm-tác-vụ) and [in English](TEST_SCENARIOS.md#4-timed-tasks) | Other members |
 | ⬜ | Installation video and user guide video | Main developer writes the scripts, other members record |
 
 ## 4. Who does what, and when
