@@ -7,7 +7,7 @@ from fastapi import APIRouter, Query, Response
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session, joinedload
 
-from ...textnorm import redact
+from ...textnorm import mask
 from .. import audit
 from .. import schemas as s
 from .. import scoring
@@ -49,8 +49,8 @@ def _detail(case: Case) -> s.CaseDetail:
 def save(body: s.CaseIn, caller: Viewer, db: Db) -> s.CaseDetail:
     """Save a message as a case.
 
-    Phone numbers, links, emails and codes are masked before anything is stored. The server analyzes
-    the masked text itself, so the saved score cannot be changed by the app. Masking does not change the score.
+    The server analyzes the message itself, so the app cannot change the saved score. Phone numbers, links,
+    emails, codes and most passwords are masked before anything is stored. Names and home addresses are not.
     """
     rules = scoring.current_revision(db)
     analyzer, model, msg_id, text = scoring.analyzer_for(rules), body.model, None, body.text
@@ -67,14 +67,14 @@ def save(body: s.CaseIn, caller: Viewer, db: Db) -> s.CaseDetail:
         analyzer = scoring.analyzer_for(rules).adjusted(low=run.low, high=run.high)
         text, msg_id, model = db.get(Message, item.msg_id).text, item.msg_id, run.model
 
-    a = analyzer.analyze(redact(text), model)
+    a, masked = analyzer.analyze(text, model), mask(text)
     case = Case(
         owner_id=caller.user.id, sample_id=body.sample_id, run_id=body.run_id, msg_id=msg_id,
-        text=a.text, phrases=scoring.stored_phrases(a), signs=scoring.stored_signs(a),
+        text=masked.text, phrases=scoring.stored_phrases(a, masked), signs=scoring.stored_signs(a, masked),
         language=a.language, level=a.spam.level, score=a.spam.score, probability=a.spam.probability, scores=scoring.scores(analyzer, a),
         why_insufficient=a.spam.why_insufficient, points=a.warnings.points, warned=a.warnings.active, recommendation=a.recommendation,
         model=a.model, low=analyzer.low, high=analyzer.high, model_version=a.model_version, ruleset_version=a.ruleset_version,
-        decision=body.decision, note=redact(body.note) if body.note else None,
+        decision=body.decision, note=mask(body.note).text if body.note else None,
     )
     db.add(case)
     db.flush()
@@ -132,7 +132,7 @@ def update(case_id: int, body: s.CasePatch, caller: Viewer, db: Db) -> s.CaseDet
     if "decision" in body.model_fields_set and body.decision is not None:
         case.decision = body.decision
     if "note" in body.model_fields_set:
-        case.note = redact(body.note) if body.note else None
+        case.note = mask(body.note).text if body.note else None
     case.updated_at = datetime.now(UTC)
     audit.record(db, caller.user, "case_updated", _code(case), decision=case.decision)
     db.commit()
