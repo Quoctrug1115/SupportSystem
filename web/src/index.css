@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+
+  --color-ink: #14284b;
+  --color-soft: #56657f;
+  --color-line: #d8e1ee;
+  --color-page: #f1f5fb;
+  --color-field: #f6f9fd;
+
+  --color-brand: #2a5bca;
+  --color-brand-dark: #2049a8;
+  --color-brand-tint: #e6eefc;
+
+  /* Results. Always shown together with a word or an icon, never as color alone. */
+  --color-high: #b3312a;
+  --color-high-tint: #fde9e7;
+  --color-low: #17694a;
+  --color-low-tint: #e1f4ea;
+  --color-unsure: #855000;
+  --color-unsure-tint: #fdf0d3;
+  --color-none: #4a5972;
+  --color-none-tint: #e8edf5;
+
+  /* Charts. Checked for color blindness and contrast on white. */
+  --color-chart-1: #2a5bca;
+  --color-chart-2: #e8702a;
+  --color-chart-3: #00a58a;
+}
+
+@layer base {
+  html {
+    color: var(--color-ink);
+    background: var(--color-page);
+    font-size: 15px;
+  }
+  body {
+    min-height: 100dvh;
+    line-height: 1.5;
+  }
+  button:not(:disabled),
+  [role="button"],
+  select,
+  summary,
+  label:has(input:not(:disabled)) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  dialog::backdrop {
+    background: rgb(20 40 75 / 0.45);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      transition-duration: 0s !important;
+      animation-duration: 0s !important;
+    }
+  }
+}
