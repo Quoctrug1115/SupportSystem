@@ -1,4 +1,7 @@
-"""How often do the scam rules fire on UCI messages? Run: python -m messagesafe.rules_report
+"""What the whole system says about the UCI messages, not only the model. Run: python -m messagesafe.rules_report
+
+`bands` counts the levels that the app shows for each model, with the messages that get no score because
+there is not enough evidence.
 
 UCI labels say ham or spam, not fraud. So this measures only one thing about the rules: how often
 they bother people with a warning about a normal message. It does not measure how many scams they
@@ -8,7 +11,7 @@ catch. The rules were written while reading the train and validation sets; test 
 import json
 from collections import Counter
 
-from .analyze import Analyzer
+from .analyze import LEVELS, Analyzer
 from .dataset import load_processed
 from .paths import ARTIFACTS_DIR
 
@@ -25,6 +28,10 @@ def measure(analyzer: Analyzer, messages) -> dict:
             "levels": dict(sorted(Counter(a.spam.level for a in group).items())),
             "recommendations": dict(sorted(Counter(a.recommendation for a in group).items())),
         }
+    report["bands"] = {}
+    for key in analyzer.models:
+        count = Counter((analyzer.analyze(text, key).spam.level, label) for label, text in zip(messages["label"], messages["text"]))
+        report["bands"][key] = {level: {label: count[level, label] for label in ("ham", "spam")} for level in LEVELS}
     return report
 
 
