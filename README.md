@@ -85,14 +85,15 @@ The tests create their own databases and never touch your data.
 1. **Spam score, 1-99.** A calibrated probability from a model trained on English messages. Up to 10 is
    Low, 90 and above is High, anything between is Uncertain. Other languages and very short messages get
    no score, only "Not enough evidence".
-2. **Scam warning signs.** Ten hand-written rules for English and Vietnamese. A strong sign is enough for a
-   warning. A link needs one more sign. Weak signs alone never trigger a warning.
+2. **Scam warning signs.** Eleven hand-written rules for English and Vietnamese. A strong sign is enough for a
+   warning. A link needs one more sign. The three weak signs (an organization, a problem, time pressure) are only enough
+   together.
 
 The two results never change each other. Only the recommendation looks at both:
 
 | Spam score | No warning | Scam warning |
 |---|---|---|
-| Low | No action needed | Verify the source |
+| Low | No clear warning signs | Verify the source |
 | Uncertain | Review it yourself | Verify the source |
 | High | Caution: looks like spam | Caution: check the source |
 | Not enough evidence | Review it yourself | Verify the source |
@@ -106,10 +107,12 @@ cost. Every result carries its run ID and the versions of data, model and rules.
 
 ## Privacy and security
 
-- A checked message is not stored or logged. Saving a case keeps a copy with phone numbers, links, emails and codes masked.
+- A checked message is not stored or logged. Saving a case keeps a copy with phone numbers, links, emails, codes and most
+  passwords masked. Names and home addresses are not recognized.
 - "Clear" removes the text of a case, "Delete" removes the whole case.
 - Sign-in tokens are valid for 15 minutes. The token that renews them changes with every use and ends with sign-out.
 - Saving, changing and deleting are written to an audit log, without message text.
+- The browser only runs code and loads files from MessageSafe itself, and no other site can show the web app in a frame.
 - Every address without encryption works only on the computer itself. Other devices can only connect over https, and only
   if `.env` allows it. Each computer makes its own certificate. The app accepts it after the user has compared its code,
   and refuses every other one.
@@ -125,13 +128,13 @@ cost. Every result carries its run ID and the versions of data, model and rules.
 | `backend/messagesafe/model.py` | Scoring and explanation from one table of weights |
 | `backend/messagesafe/decision.py` | Thresholds derived from the cost of mistakes, and the recommendation table |
 | `backend/messagesafe/rules.py` | Engine that finds the scam warning signs |
-| `backend/messagesafe/resources/` | The rules and the recommendation texts, in English and Vietnamese |
+| `backend/messagesafe/resources/` | The rules and the recommendation texts, in English and Vietnamese. A change to the rules gets a new file, so old results keep the rules they were made with |
 | `backend/messagesafe/analyze.py` | Puts everything together for one message |
 | `backend/messagesafe/evaluate.py` | Metrics, confidence intervals, calibration error |
 | `backend/messagesafe/simulation.py` | Runs by seed, comparison, cost of thresholds |
 | `backend/messagesafe/api/` | FastAPI application: sign-in, cases, runs, rules, audit log |
 | `backend/alembic/` | Versions of the database structure |
-| `web/` | React app. Pages are in `web/src/pages`, all texts in `web/src/locales` |
+| `web/` | React app. Pages are in `web/src/pages`, all texts in `web/src/locales`, what the browser may load in `web/headers.json` |
 | `mobile/` | Flutter app. Screens are in `mobile/lib/screens`, all texts in `mobile/lib/texts.dart` |
 | `database/` | The database as a file for PostgreSQL, and how to load it |
 | `docs/` | Plan and checklist, and how to run the project (English and Vietnamese) |
