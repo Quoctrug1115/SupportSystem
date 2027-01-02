@@ -22,7 +22,7 @@ router = APIRouter(prefix="/rules", tags=["rules"])
 
 @lru_cache
 def rule_file() -> dict:
-    return tomllib.loads((RESOURCES / "ruleset_v1.toml").read_text())
+    return tomllib.loads((RESOURCES / "ruleset_v1.toml").read_text(encoding="utf-8"))
 
 
 def _out(revision: RulesetRevision) -> s.RulesOut:
