@@ -68,3 +68,13 @@ Column `scam_type`, only for `suspicious` messages. If several types fit, choose
 
 Three files: `messages.csv`, `labels_1.csv`, `labels_2.csv`. Save them as CSV UTF-8 and send them to the
 person in charge of the code.
+
+## Sources
+
+All pages were opened on 2 January 2027.
+
+| Source | Used for |
+|---|---|
+| [Skills for recognizing and preventing online scams](https://tuphap.hatinh.gov.vn/storage/files/1/5KYNANGPHONGTRANHLDTT_FN-600%20%281%29.pdf) (in Vietnamese), Authority of Information Security of Vietnam, 2024 | Step 3: describes common scams. Read it if you are not sure about a message |
+| [Example domains](https://www.iana.org/help/example-domains), IANA | Step 2: `example.com` is reserved for examples, so nobody can buy this address and misuse it |
+| [cohen_kappa_score](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html), scikit-learn | Step 3: how the agreement of two people is measured |
