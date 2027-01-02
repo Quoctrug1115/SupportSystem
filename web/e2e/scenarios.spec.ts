@@ -1,10 +1,10 @@
 // The four scenarios of the demo, then what a person does with a case.
 
-import { expect, test } from "@playwright/test";
-import { signIn } from "./helpers";
+import { expect } from "@playwright/test";
+import { PASSWORD, signIn, test } from "./helpers";
 
 const SCENARIOS = [
-  { id: "A", sample: "Everyday English message", action: "No action needed", level: "Low", score: "1", warning: false },
+  { id: "A", sample: "Everyday English message", action: "No clear warning signs", level: "Low", score: "1", warning: false },
   { id: "B1", sample: "English prize spam", action: "Caution: check the source", level: "High", score: "99", warning: true },
   { id: "B2", sample: "Too short to judge", action: "Review it yourself", level: "Not enough evidence", score: null, warning: false },
   { id: "B3", sample: "Fake bank asking for an OTP, in Vietnamese", action: "Verify the source", level: "Not enough evidence", score: null, warning: true },
@@ -31,6 +31,7 @@ test("save a message, clear its text, delete the case", async ({ page }) => {
   await page.getByLabel("Message to check").fill("URGENT! Your account is locked. Call 0900 000 000 to claim your prize");
   await page.getByRole("button", { name: "Analyze sample" }).click();
   const item = page.getByRole("region", { name: "Selected item" });
+  await expect(item.getByRole("heading", { name: "Your message" })).toBeVisible(); // until then, another message is selected
   await item.getByRole("button", { name: "Save case" }).click();
   await item.getByText("Checking source").click();
   await item.getByLabel("Reason").fill("I will call the bank myself");
@@ -64,6 +65,30 @@ test("filter the history, select an item, export the log", async ({ page }) => {
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export CSV" }).click();
   expect((await download).suggestedFilename()).toBe("messagesafe-RUN-001.csv");
+});
+
+test("a list never stays on a page that no longer exists", async ({ page }) => {
+  const rows = page.getByRole("table").getByRole("row");
+  const next = page.getByRole("button", { name: "Next page" });
+  await next.click();
+  await next.click();
+  await expect(page.getByText("17–24 of 160")).toBeVisible();
+  await page.getByRole("button", { name: "Start replay" }).click();
+  await expect(rows.nth(1)).toBeVisible({ timeout: 1_500 }); // at once, not only after 16 messages
+  await page.getByRole("button", { name: "Pause" }).click();
+
+  // Eleven cases are two pages. Deleting the only case of the second page must lead back to the first.
+  const login = await page.request.post("/api/v1/auth/login", { data: { username: "viewer", password: PASSWORD, client: "mobile" } });
+  const headers = { Authorization: `Bearer ${(await login.json()).access_token}` };
+  for (let i = 0; i < 11; i++) await page.request.post("/api/v1/cases", { headers, data: { text: "See you at the station tonight" } });
+  await page.goto("/samples?tab=cases");
+  await next.click();
+  await expect(rows).toHaveCount(2);
+  await rows.nth(1).click();
+  await page.getByRole("button", { name: "Delete case" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete case" }).click();
+  await expect(rows).toHaveCount(11);
+  await page.request.post("/api/v1/reset", { headers });
 });
 
 test("the replay lets messages arrive one after another", async ({ page }) => {
