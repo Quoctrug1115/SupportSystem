@@ -165,7 +165,7 @@ class Run(Base):
     summary: Mapped[dict]
     fingerprint: Mapped[str] = mapped_column(String(16), index=True)
     duration_ms: Mapped[float]
-    note: Mapped[str | None] = mapped_column(String(500))
+    note: Mapped[str | None]
 
     owner: Mapped[User | None] = relationship()
 
@@ -231,6 +231,6 @@ class Case(Base):
     ruleset_version: Mapped[str] = mapped_column(ForeignKey("ruleset_revisions.version"))
 
     decision: Mapped[str] = mapped_column(String(10), server_default="pending")  # what the person decided
-    note: Mapped[str | None] = mapped_column(String(500))
+    note: Mapped[str | None]
 
     sample: Mapped[SampleMessage | None] = relationship()
