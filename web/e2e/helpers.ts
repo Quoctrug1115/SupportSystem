@@ -1,6 +1,19 @@
-import { expect, type Page } from "@playwright/test";
+import { test as base, expect, type Page } from "@playwright/test";
 
 export const PASSWORD = "browser-tests"; // only for the test database, see backend/tests/e2e_server.py
+
+/** Every test fails if the security headers of the web server block something that the app needs. */
+export const test = base.extend<{ nothingBlocked: void }>({
+  nothingBlocked: [
+    async ({ page }, use) => {
+      const blocked: string[] = [];
+      page.on("console", (message) => message.text().includes("Content Security Policy") && blocked.push(message.text()));
+      await use();
+      expect(blocked).toEqual([]);
+    },
+    { auto: true },
+  ],
+});
 
 export async function signIn(page: Page, username: "viewer" | "analyst" | "admin") {
   await page.goto("/");
