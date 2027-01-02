@@ -17,7 +17,7 @@ def main() -> None:
     except FileExistsError:
         print(".env already exists, nothing changed")
         return
-    with os.fdopen(descriptor, "w") as file:
+    with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as file:
         file.write("# Random passwords for this computer only. Never commit this file.\n")
         file.write(f"POSTGRES_PASSWORD={secrets.token_hex(16)}\nJWT_SECRET={secrets.token_hex(32)}\n")
         file.write(f"# Password of the three demo accounts: viewer, analyst, admin\nDEMO_PASSWORD={demo_password}\n")
