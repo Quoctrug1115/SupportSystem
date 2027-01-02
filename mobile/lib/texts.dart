@@ -140,7 +140,7 @@ class Texts {
   String get yourDecision => 'Your decision';
   String get decisionNote => 'Decision note';
   String get noteHint => 'Add a reason before saving';
-  String get masked => 'Phone numbers, links, emails and codes are masked before saving. Names are not, so remove them yourself.';
+  String get masked => 'Phone numbers, links, emails, codes and most passwords are masked before saving. Names and home addresses are not, so remove them yourself.';
   String get saveCase => 'Save case';
   String savedAs(String code) => 'Saved as $code.';
   String get saveChanges => 'Save changes';
@@ -210,7 +210,8 @@ class Texts {
   String get privacy => 'Privacy';
   List<String> get privacyFacts => const [
     'This app does not ask for access to your SMS. It never sends messages and never calls numbers.',
-    'Analyzing a message does not store it. “Save case” does, after masking phone numbers, links, emails and codes.',
+    'Analyzing a message does not store it. “Save case” does, after masking phone numbers, links, emails, codes and most passwords.',
+    'Names, home addresses and some passwords are not recognized. Remove them before you save.',
     '“Clear message” deletes the text of a case. “Delete case” deletes everything about it.',
     'Nobody else can see your saved cases, not even an admin.',
   ];
