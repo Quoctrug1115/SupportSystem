@@ -6,7 +6,14 @@ Course project for Decision Support Systems, topic A09.
 MessageSafe reports two separate results: **how likely a message is spam** and **which scam warning
 signs it contains**. It never concludes that a message is a scam, and it never reads or sends SMS.
 
-What is finished, how to check it and what is left: [docs/PLAN.md](docs/PLAN.md).
+| Document | What is in it |
+|---|---|
+| [Run guide](docs/RUN_GUIDE.md) ([tiếng Việt](docs/RUN_GUIDE.vi.md)) | How to start MessageSafe on Windows, macOS or Linux, and the Android app |
+| [Data](docs/DATA.md) | Where the messages come from, how they were prepared, files, database |
+| [API](docs/API.md) | All functions of the API, sign-in, errors |
+| [Test scenarios](docs/TEST_SCENARIOS.md) | What was tested, how to repeat it, timed tasks |
+| [Demo script](docs/DEMO_SCRIPT.md) | The presentation step by step, likely questions and answers |
+| [Plan](docs/PLAN.md) | What is finished, how to check it, what is left |
 
 ## Run the system
 
@@ -137,7 +144,7 @@ cost. Every result carries its run ID and the versions of data, model and rules.
 | `web/` | React app. Pages are in `web/src/pages`, all texts in `web/src/locales`, what the browser may load in `web/headers.json` |
 | `mobile/` | Flutter app. Screens are in `mobile/lib/screens`, all texts in `mobile/lib/texts.dart` |
 | `database/` | The database as a file for PostgreSQL, and how to load it |
-| `docs/` | Plan and checklist, and how to run the project (English and Vietnamese) |
+| `docs/` | The documents listed at the top |
 | `docker-compose.yml`, `setup.yml` | The whole system in Docker, and the creation of `.env` without Python |
 | `start.py`, `start.py.lock` | The whole system without Docker, and the exact versions of its packages. The code is in `backend/messagesafe/api/local.py` |
 | `data/processed/` | Processed data and a manifest describing its version |
