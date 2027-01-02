@@ -1,6 +1,9 @@
 """Nothing private is stored, logged or shown to others."""
 
+import base64
+import hashlib
 import logging
+import re
 
 from sqlalchemy import text
 
@@ -77,3 +80,15 @@ def test_audit_log_has_no_message_text_or_notes(viewer, analyst, admin):
 
 def test_answers_are_never_cached(viewer):
     assert viewer.get("/cases").headers["cache-control"] == "no-store"
+
+
+def test_browsers_treat_answers_as_data_and_run_only_the_script_of_the_docs_page(server, viewer):
+    for answer in (viewer.get("/cases"), viewer.get("/cases/0"), server.get("/api/openapi.json")):
+        assert answer.headers["content-security-policy"] == "default-src 'none'; frame-ancestors 'none'"
+        assert answer.headers["x-content-type-options"] == "nosniff"
+    page = server.get("/docs")
+    script = re.findall(r"<script>(.*?)</script>", page.text, re.DOTALL)
+    assert len(script) == 1  # the only one without a file
+    code = base64.b64encode(hashlib.sha256(script[0].encode()).digest()).decode()
+    assert f"script-src 'self' 'sha256-{code}';" in page.headers["content-security-policy"]
+    assert page.headers["x-frame-options"] == "DENY"
