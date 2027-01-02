@@ -13,11 +13,10 @@ from sqlalchemy.orm import Session
 
 from messagesafe.api import security
 from messagesafe.api.db import get_engine
+from messagesafe.api.fresh_db import create_fresh_db
 from messagesafe.api.main import app
 from messagesafe.api.settings import get_settings
 from messagesafe.api.tables import Base
-
-from ..fresh_db import create_fresh_db
 
 
 @pytest.fixture(scope="session")
