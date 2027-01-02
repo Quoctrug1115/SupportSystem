@@ -19,7 +19,7 @@ _TLD = "com|net|org|info|biz|mobi|tv|uk|vn|xyz|top|club|online|site|shop|vip|cc|
 # Branch order is priority order: "£1000" must match as money before it can match as a number.
 _TOKEN = re.compile(
     rf"""
-    (?P<placeholder><(?:\#|DECIMAL|TIME|URL|EMAIL)>|\[(?:PHONE|LINK|EMAIL|CODE|NUMBER)\])
+    (?P<placeholder><(?:\#|DECIMAL|TIME|URL|EMAIL)>|\[(?:PHONE|LINK|EMAIL|CODE|NUMBER|PASSWORD)\])
   | (?P<email>(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+)
   | (?P<url>(?<![\w.-])(?:https?://[^\s<>"]+|www\.[^\s<>"]+|(?:[a-z0-9-]+\.)+(?:{_TLD})\b(?:/[^\s<>"]*)?))
   | (?P<money>[£$€₫]\s?\d+(?:[.,]\d+)*
@@ -38,8 +38,8 @@ _ENTITY = {"email": "xxemail", "url": "xxurl", "money": "xxmoney", "phone": "xxp
 # The dataset authors replaced real numbers with "<#>", but only in ham messages. Left as is, the
 # model would learn that artifact instead of the content, so it maps to the same token as a number.
 _PLACEHOLDER = {"<#>": "xxnum", "<decimal>": "xxnum", "<time>": "xxnum", "<url>": "xxurl", "<email>": "xxemail",
-                # Written by redact(). A masked message must get the same score as the original.
-                "[phone]": "xxphone", "[link]": "xxurl", "[email]": "xxemail", "[code]": "xxcode", "[number]": "xxnum"}
+                # Written by redact() and mask(). A redacted message must get the same score as the original.
+                "[phone]": "xxphone", "[link]": "xxurl", "[email]": "xxemail", "[code]": "xxcode", "[number]": "xxnum", "[password]": "xxcode"}
 
 # How entity tokens are shown to users.
 DISPLAY = {"xxemail": "[email]", "xxurl": "[link]", "xxmoney": "[money]", "xxphone": "[phone]", "xxcode": "[code]", "xxnum": "[number]"}
@@ -106,14 +106,96 @@ def phrases(text: str) -> list[str]:
     return [p for p, where in phrase_spans(tokenize(clean(text))).items() for _ in where]
 
 
-def redact(text: str) -> str:
-    """Mask identifying details before saving. Names are not detected and need a manual check."""
-    cleaned, out, pos = clean(text), [], 0
+# --- Masking ---
+
+_IDENTIFIERS = {"email": "[EMAIL]", "url": "[LINK]", "phone": "[PHONE]", "code": "[CODE]"}
+
+# A password is neither a number nor a link. Only the words in front of it or its look give it away.
+# These patterns read the text in lower case and without accents, so "mật khẩu" is "mat khau".
+_BETWEEN = r"(?:\s*(?:[:=]|(?:is|la|cua|ban|em|anh|chi|minh|toi|your|my|the|new|moi|nay|wifi|so|xac|nhan|thuc|bao|mat|otp|pin|number)(?!\w)))*\s*"
+_INSTRUCTION = r"(?:please|never|do|don|click|tap|enter|must|use|khong|vui|hay|xin|nhap|bam|phai)(?!\w)"
+# After a password word: a word with a digit or a symbol, or any word that directly follows ":" or "=".
+_PASSWORD = re.compile(rf"(?<!\w)(?:password|passcode|pwd|mat khau|(?:pass|mk)(?=\s*(?:[:=]|(?:wifi|is|la)(?!\w)))){_BETWEEN}"
+                       rf"(?P<secret>(?=\S{{4}})\S*[\d@#$&*]\S*|(?:(?<=[:=])|(?<=[:=] ))(?!{_INSTRUCTION})\S+)")
+# After a code word: 839-201, 839 201 or AB-4471.
+_CODE = re.compile(rf"(?<!\w)(?:otp|pin|cvv|cvc|code|ma){_BETWEEN}(?P<secret>\d{{2,4}}(?:[ -]\d{{2,4}})+|[a-z]*-?\d[\w-]*)(?![\w%])")
+# Anywhere: a mix such as X7K9P2 or Trung@2005.
+_MIX = re.compile(r"(?<!\w)(?P<secret>[a-z0-9@#$]{6,})(?!\w)")
+_SWITCH = re.compile(r"(?<=\d)(?=[a-z])|(?<=[a-z])(?=\d)")
+
+
+class Masked(NamedTuple):
+    """A text that is ready to be stored."""
+
+    text: str
+    hidden: list[tuple[int, int, str]]  # start and end of each detail in the clean() text, and its mask
+
+    def moved(self, start: int, end: int) -> tuple[int, int]:
+        """Where a part of the clean() text is now. A part that touches a hidden detail covers its whole mask."""
+        new_start, new_end = start, end
+        for a, b, mask in self.hidden:
+            longer = len(mask) - (b - a)
+            if b <= start:
+                new_start += longer
+            elif a < start:
+                new_start -= start - a
+            if b <= end:
+                new_end += longer
+            elif a < end:
+                new_end += b - end + longer
+        return new_start, new_end
+
+
+def _identifiers(cleaned: str) -> list[tuple[int, int, str]]:
+    found = []
     for t in tokenize(cleaned):
-        mask = {"email": "[EMAIL]", "url": "[LINK]", "phone": "[PHONE]", "code": "[CODE]"}.get(t.kind)
-        if t.kind == "number" and sum(c.isdigit() for c in cleaned[t.start : t.end]) >= 4:
-            mask = "[NUMBER]"
-        if mask:
-            out += [cleaned[pos : t.start], mask]
-            pos = t.end
-    return "".join(out) + cleaned[pos:]
+        if t.kind in _IDENTIFIERS:
+            found.append((t.start, t.end, _IDENTIFIERS[t.kind]))
+        elif t.kind == "number" and sum(c.isdigit() for c in cleaned[t.start : t.end]) >= 4:
+            found.append((t.start, t.end, "[NUMBER]"))
+    return found
+
+
+def _secrets(cleaned: str) -> list[tuple[int, int, str]]:
+    plain = "".join(fold(c)[:1] or c for c in cleaned)  # one character for each character, so positions stay the same
+    other = [t for t in tokenize(cleaned) if t.kind in ("money", "email", "url")]
+    found = []
+    for mask, pattern in (("[PASSWORD]", _PASSWORD), ("[CODE]", _CODE), ("[CODE]", _MIX)):
+        for m in pattern.finditer(plain):
+            secret = m["secret"].rstrip(".,;!?)")
+            start, end, digits = m.start("secret"), m.start("secret") + len(secret), sum(c.isdigit() for c in secret)
+            if pattern is _CODE and digits < 3:  # "the code is valid for 5 minutes"
+                continue
+            if pattern is _MIX and not (0 < digits < len(secret) and ({*secret} & {*"@#$"} or len(_SWITCH.findall(secret)) >= 3)):
+                continue
+            if secret and not any(start < t.end and t.start < end for t in other):
+                found.append((start, end, mask))
+    return found
+
+
+def _hide(cleaned: str, found: list[tuple[int, int, str]]) -> Masked:
+    hidden, out, pos = [], [], 0
+    for start, end, mask in sorted(found, key=lambda x: (x[0], -x[1])):
+        if hidden and start < hidden[-1][1]:  # two details overlap: one mask for both
+            start, mask = hidden[-1][0], hidden[-1][2]
+            end = max(end, hidden.pop()[1])
+        hidden.append((start, end, mask))
+    for start, end, mask in hidden:
+        out += [cleaned[pos:start], mask]
+        pos = end
+    return Masked("".join(out) + cleaned[pos:], hidden)
+
+
+def redact(text: str) -> str:
+    """Mask the public UCI messages. Each mask stands for the token that was there, so the result stays exactly the same."""
+    cleaned = clean(text)
+    return _hide(cleaned, _identifiers(cleaned)).text
+
+
+def mask(text: str) -> Masked:
+    """Mask what a user wrote before it is stored. Unlike redact() it also hides codes such as 839-201 and most passwords.
+
+    Names and home addresses are not recognized, so the apps tell users to remove them.
+    """
+    cleaned = clean(text)
+    return _hide(cleaned, _secrets(cleaned) + _identifiers(cleaned))
