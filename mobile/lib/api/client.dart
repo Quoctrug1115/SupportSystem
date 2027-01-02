@@ -2,14 +2,21 @@
 ///
 /// The access token lives only in memory. The refresh token is in the encrypted storage of the phone, so that
 /// the user stays signed in after closing the app.
+///
+/// The server runs on a laptop and makes its own certificate for https, which no phone trusts by itself. The user
+/// compares its code once with the one on the Privacy page of the web app. From then on, the app talks only to a
+/// server with exactly this certificate.
 library;
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart';
 
 import 'models.dart';
 
@@ -25,15 +32,19 @@ class ApiError implements Exception {
 }
 
 class Api extends ChangeNotifier {
-  Api({http.Client? client, this._storage = const FlutterSecureStorage()}) : _http = client ?? http.Client();
+  Api({http.Client? client, this._storage = const FlutterSecureStorage()}) {
+    // Only asked about certificates that the phone does not trust by itself.
+    _http = client ?? IOClient(HttpClient()..badCertificateCallback = (certificate, _, _) => _sha256(certificate) == _certificate);
+  }
 
   static const defaultServer = String.fromEnvironment('SERVER', defaultValue: 'http://localhost:8000');
   static const _timeout = Duration(seconds: 15);
   static const _early = Duration(seconds: 30);
 
-  final http.Client _http;
+  late final http.Client _http;
   final FlutterSecureStorage _storage;
   String _server = defaultServer;
+  String? _certificate; // confirmed by the user
   String? _access;
   DateTime _accessUntil = DateTime(0);
   Future<void>? _renewing;
@@ -55,6 +66,7 @@ class Api extends ChangeNotifier {
   /// Called when the app starts: continue the last session if there is one.
   Future<void> start() async {
     _server = await _storage.read(key: 'server') ?? defaultServer;
+    _certificate = await _storage.read(key: 'certificate');
     try {
       if (await _storage.containsKey(key: 'refresh_token')) await _renew();
     } on ApiError {
@@ -72,9 +84,36 @@ class Api extends ChangeNotifier {
     return uri.scheme == 'https' || (uri.scheme == 'http' && const {'localhost', '127.0.0.1', '10.0.2.2'}.contains(uri.host));
   }
 
-  Future<void> changeServer(String address) async {
+  static String _sha256(X509Certificate certificate) => '${sha256.convert(certificate.der)}'.toUpperCase();
+
+  /// The certificate that the user must confirm before the app can use this address.
+  /// Null if there is nothing to confirm: the phone trusts it by itself, or the address uses http.
+  Future<String?> certificateToConfirm(String address) async {
+    final uri = Uri.parse(address);
+    if (uri.scheme != 'https') return null;
+    String? unknown;
+    try {
+      final connection = await SecureSocket.connect(
+        uri.host,
+        uri.port,
+        onBadCertificate: (certificate) {
+          unknown = _sha256(certificate);
+          return false;
+        },
+      ).timeout(_timeout);
+      connection.destroy();
+      return null;
+    } on Exception {
+      if (unknown == null) throw const ApiError('offline');
+      return unknown;
+    }
+  }
+
+  Future<void> changeServer(String address, {String? certificate}) async {
     _server = address.replaceFirst(RegExp(r'/+$'), '');
+    _certificate = certificate;
     await _storage.write(key: 'server', value: _server);
+    await _storage.write(key: 'certificate', value: certificate);
     notifyListeners();
   }
 
@@ -148,8 +187,11 @@ class Api extends ChangeNotifier {
     final http.Response answer;
     try {
       answer = await http.Response.fromStream(await _http.send(request).timeout(_timeout)).timeout(_timeout);
+    } on HandshakeException catch (error) {
+      // Nothing was sent. Without the certificate error, there is just no server at the other end of the USB cable.
+      throw ApiError('${error.osError?.message}'.contains('CERTIFICATE_VERIFY_FAILED') ? 'certificate' : 'offline');
     } on Exception {
-      throw const ApiError('offline'); // no connection, no answer in time, or an untrusted certificate
+      throw const ApiError('offline'); // no connection, or no answer in time
     }
     if (answer.statusCode >= 502) throw ApiError('offline', status: answer.statusCode);
     final dynamic data;
