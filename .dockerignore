@@ -5,6 +5,7 @@
 !backend/alembic
 !backend/messagesafe
 !artifacts
+artifacts/measurements
 !data/processed
 !data/samples
 **/__pycache__
