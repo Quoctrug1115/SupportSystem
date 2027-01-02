@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 
 from ... import simulation as sim
 from ...decision import Costs, thresholds_from_costs
-from ...textnorm import redact
+from ...textnorm import mask
 from .. import audit
 from .. import schemas as s
 from .. import scoring, simulate
@@ -25,7 +25,7 @@ router = APIRouter(prefix="/runs", tags=["runs"])
 def create(body: s.RunIn, caller: Analyst, db: Db) -> s.RunOut:
     """Run a simulation on validation messages. The same settings always give the same result."""
     parent = simulate.get_run(db, body.parent_id) if body.parent_id is not None else None
-    run = simulate.create_run(db, body, caller.user, parent, redact(body.note) if body.note else None)
+    run = simulate.create_run(db, body, caller.user, parent, mask(body.note).text if body.note else None)
     audit.record(db, caller.user, "run_created", run.code, seed=run.seed, size=run.size, model=run.model, low=run.low, high=run.high)
     db.commit()
     return simulate.runs_out(db, [run], caller.user)[0]
@@ -77,7 +77,8 @@ def thresholds(body: s.ThresholdsIn, caller: Analyst, db: Db) -> s.ThresholdsOut
     grid = [round(i / 50, 2) for i in range(1, 50)]
     curve = [s.CostPoint(threshold=t, low=price(min(t, high), high)["cost_per_message"], high=price(low, max(t, low))["cost_per_message"]) for t in grid]
     cheapest = sim.cheapest_on_pool(pool, body.model, costs, near=(low, high))
-    return s.ThresholdsOut(suggested=price(low, high), cheapest=price(*cheapest), default=price(default.low, default.high), no_review=price(0.5, 0.5), curve=curve, messages=len(pool))
+    return s.ThresholdsOut(suggested=price(low, high), cheapest=price(*cheapest), default=price(default.low, default.high), no_range=price(0.5, 0.5),
+                           without_score=sum(m.probabilities is None for m in pool), curve=curve, messages=len(pool))
 
 
 @router.get("/{run_id}")
@@ -91,7 +92,7 @@ def note(run_id: int, body: s.NoteIn, caller: Analyst, db: Db) -> s.RunOut:
     run = simulate.get_run(db, run_id)
     if run.owner_id != caller.user.id:
         raise ApiError(403, "not_allowed", "You can only add a note to your own run.")
-    run.note = redact(body.note) or None
+    run.note = mask(body.note).text or None
     audit.record(db, caller.user, "run_note_saved", run.code)
     db.commit()
     return simulate.runs_out(db, [run], caller.user)[0]
