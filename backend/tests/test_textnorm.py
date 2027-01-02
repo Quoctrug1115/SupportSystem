@@ -2,7 +2,7 @@ import time
 
 import pytest
 
-from messagesafe.textnorm import clean, normalize, phrase_spans, phrases, redact, tokenize
+from messagesafe.textnorm import clean, mask, normalize, phrase_spans, phrases, redact, tokenize
 
 
 @pytest.mark.parametrize("text, expected", [
@@ -52,8 +52,57 @@ def test_redact_hides_identifiers_but_keeps_meaning():
     assert "£1,500" in hidden and "OTP" in hidden
 
 
-@pytest.mark.parametrize("text", ["a1" * 1000, "a." * 1000, "a@" * 1000, "1 " * 1000, "1-" * 1000, "-" * 2000, "www." * 500, "a-" * 1000])
+@pytest.mark.parametrize("text, secret, hidden", [
+    ("Your code is 839-201", "839-201", "Your code is [CODE]"),
+    ("Your OTP is 839 201. Do not share it.", "839 201", "Your OTP is [CODE]. Do not share it."),
+    ("Mã OTP của bạn là 839-201", "839-201", "Mã OTP của bạn là [CODE]"),
+    ("Ma xac nhan: 839 201", "839 201", "Ma xac nhan: [CODE]"),
+    ("PIN 4471, CVV 123", "123", "PIN [CODE], CVV [CODE]"),
+    ("Booking reference X7K9P2", "X7K9P2", "Booking reference [CODE]"),
+    ("My password is Sunshine99!", "Sunshine99", "My password is [PASSWORD]!"),
+    ("The wifi password is blue-house-7", "blue-house", "The wifi password is [PASSWORD]"),
+    ("wifi password: letmein and the door is open", "letmein", "wifi password: [PASSWORD] and the door is open"),
+    ("Mật khẩu của em là Trung@2005", "2005", "Mật khẩu của em là [PASSWORD]"),
+    ("mk: matkhau123", "matkhau123", "mk: [PASSWORD]"),
+    ("Pass wifi là abc12345 nha", "abc12345", "Pass wifi là [PASSWORD] nha"),
+    ("try Trung@2005", "2005", "try [CODE]"),
+])
+def test_mask_hides_codes_and_passwords(text, secret, hidden):
+    assert mask(text).text == hidden and secret not in hidden
+
+
+@pytest.mark.parametrize("text", [
+    "Your password has been changed", "I typed my password 3 times", "password must have 8 characters", "Mật khẩu phải có 8 ký tự",
+    "Password: please enter it on the official site only", "Mật khẩu: không đưa cho ai", "Không chia sẻ mật khẩu cho bất kỳ ai",
+    "The code expires in 5 minutes", "20% off with code SAVE20", "Mã giảm giá cho bạn", "I paid $45.20, she paid 2 triệu",
+    "mk đi 2 người thôi", "ok, pass me the salt", "room 12B at 7pm, c u 2nite", "Covid19 news and mp3 files",
+])
+def test_mask_leaves_ordinary_messages_alone(text):
+    assert mask(text).text == text
+
+
+def test_mask_does_not_recognize_names_and_home_addresses():
+    """The apps say so, and ask the user to remove them. Change their texts if this ever changes."""
+    text = "Lan lives at 12 Green Street"
+    assert mask(text).text == text
+
+
+def test_positions_move_with_the_masked_text():
+    text = "Lan, call 0912 345 678 now, the password is hunter2, thanks"
+    masked = mask(text)
+    place = lambda part: (text.index(part), text.index(part) + len(part))
+    shown = lambda part: masked.text[slice(*masked.moved(*place(part)))]
+    for part in ("Lan", "call", "now", "the password is", "thanks"):
+        assert shown(part) == part
+    assert shown("call 0912 345 678") == "call [PHONE]"
+    assert shown("hunter2") == shown("unt") == "[PASSWORD]"
+    assert shown("678 now, the password is hun") == "[PHONE] now, the password is [PASSWORD]"
+
+
+@pytest.mark.parametrize("text", ["a1" * 1000, "a." * 1000, "a@" * 1000, "1 " * 1000, "1-" * 1000, "-" * 2000, "www." * 500, "a-" * 1000,
+                                  "@" * 2000, "mk:" * 660, "password " + "is " * 660, "ma cua ban la " * 140, "code " + "12-" * 660])
 def test_hostile_input_stays_fast(text):
     started = time.perf_counter()
     redact(text)
+    mask(text)
     assert time.perf_counter() - started < 0.5
