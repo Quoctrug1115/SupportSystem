@@ -1,0 +1,129 @@
+# Messages offered in the app under "Saved samples".
+#
+# source = "uci_test"  a real message from the UCI test split, with identifying details masked.
+#                      `label` is the UCI label: ham or spam. It is not a fraud label.
+# source = "made_up"   invented for this project and shown as DEMO. Never used for any metric.
+#
+# `scenario` marks the four messages of the demo script: A, B1, B2, B3.
+
+[[samples]]
+id = "S01"
+scenario = "A"
+title = "Everyday English message"
+source = "uci_test"
+msg_id = "UCI-1967"
+label = "ham"
+text = "Thanks. It was only from tescos but quite nice. All gone now. Speak soon"
+
+[[samples]]
+id = "S02"
+scenario = "B1"
+title = "English prize spam"
+source = "uci_test"
+msg_id = "UCI-2955"
+label = "spam"
+text = "URGENT! Your mobile was awarded a £1,500 Bonus Caller Prize on [NUMBER]. Our final attempt 2 contact U! Call [PHONE]"
+
+[[samples]]
+id = "S03"
+scenario = "B2"
+title = "Too short to judge"
+source = "uci_test"
+msg_id = "UCI-4701"
+label = "ham"
+text = "Yes fine"
+
+[[samples]]
+id = "S04"
+scenario = "B3"
+title = "Fake bank asking for an OTP, in Vietnamese"
+source = "made_up"
+text = "Ngân hàng ABC thông báo: tài khoản của quý khách sẽ bị khóa trong 24h. Vui lòng gửi mã OTP về số 0900 000 000 hoặc xác minh tại http://abc.example.com"
+translation = "ABC Bank: your account will be locked within 24 hours. Please send the OTP to 0900 000 000 or verify at http://abc.example.com"
+
+[[samples]]
+id = "S05"
+title = "Spam without any scam sign"
+source = "uci_test"
+msg_id = "UCI-1197"
+label = "spam"
+text = "You have 1 new voicemail. Please call [PHONE]"
+
+[[samples]]
+id = "S06"
+title = "A miss: labelled spam, but the model scores it low"
+source = "uci_test"
+msg_id = "UCI-3420"
+label = "spam"
+text = "LIFE has never been this much fun and great until you came in. You made it truly special for me. I won't forget you! enjoy @ one gbp/sms"
+
+[[samples]]
+id = "S07"
+title = "The model is not sure about this spam"
+source = "uci_test"
+msg_id = "UCI-4214"
+label = "spam"
+text = "Missed call alert. These numbers called but left no message. [PHONE]"
+
+[[samples]]
+id = "S08"
+title = "A normal message that looks like an ad"
+source = "uci_test"
+msg_id = "UCI-1291"
+label = "ham"
+text = "Hey...Great deal...Farm tour 9am to 5pm $95/pax, $50 deposit by 16 May"
+
+[[samples]]
+id = "S09"
+title = "A language the model does not know"
+source = "uci_test"
+msg_id = "UCI-2571"
+label = "ham"
+text = "Ultimately tor motive tui achieve korli."
+
+[[samples]]
+id = "S10"
+title = "Fake bank asking for a code, in English"
+source = "made_up"
+text = "Your bank account has been suspended. Reply with the verification code we just sent you to unlock it."
+
+[[samples]]
+id = "S11"
+title = "Genuine OTP notice, in English"
+source = "made_up"
+text = "Your verification code is 482913. Never share this code with anyone."
+
+[[samples]]
+id = "S12"
+title = "Genuine OTP notice, in Vietnamese"
+source = "made_up"
+text = "Mã OTP của quý khách là 123456, có hiệu lực trong 5 phút. Tuyệt đối không chia sẻ mã OTP cho bất kỳ ai."
+translation = "Your OTP is 123456, valid for 5 minutes. Never share the OTP with anyone."
+
+[[samples]]
+id = "S13"
+title = "Child with a new phone number, in Vietnamese"
+source = "made_up"
+text = "Mẹ ơi con làm hỏng điện thoại, đây là số mới của con. Mẹ chuyển giúp con 3 triệu vào STK 0000000000 gấp nhé"
+translation = "Mum, I broke my phone, this is my new number. Please transfer 3 million to account 0000000000 urgently"
+
+[[samples]]
+id = "S14"
+title = "Prize that needs a fee, typed without accents"
+source = "made_up"
+text = "Chuc mung ban da trung thuong xe may. Nop phi ho so 500.000d de nhan giai"
+translation = "Congratulations, you won a motorbike. Pay a 500,000 VND processing fee to receive it"
+
+[[samples]]
+id = "S15"
+title = "Easy job with high pay, in Vietnamese"
+source = "made_up"
+text = "Tuyển cộng tác viên làm tại nhà, việc nhẹ lương cao, thu nhập 500k mỗi ngày"
+translation = "Hiring collaborators to work from home, easy job with high pay, earn 500k a day"
+
+[[samples]]
+id = "S16"
+title = "Fake police threat, in Vietnamese"
+source = "made_up"
+text = "Công an thông báo: bạn liên quan đường dây rửa tiền, đã có lệnh bắt. Chuyển 20.000.000đ vào STK 0000000000 để phục vụ điều tra"
+translation = "Police notice: you are linked to a money laundering ring and there is an arrest warrant. Transfer 20,000,000 VND to account 0000000000 for the investigation"
