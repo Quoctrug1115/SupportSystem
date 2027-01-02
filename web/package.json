@@ -9,6 +9,7 @@
     "check": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
+    "measure": "playwright test -c measure.config.ts",
     "types": "openapi-typescript http://127.0.0.1:8000/api/openapi.json -o src/api/schema.d.ts"
   },
   "dependencies": {
