@@ -1,7 +1,7 @@
 // Signing in and out, what each role sees, and every page on a small phone.
 
-import { expect, test } from "@playwright/test";
-import { PASSWORD, signIn, watch } from "./helpers";
+import { expect } from "@playwright/test";
+import { PASSWORD, signIn, test, watch } from "./helpers";
 
 test("sign in, stay signed in after a reload, sign out", async ({ page }) => {
   await page.goto("/");
@@ -29,7 +29,7 @@ test("a viewer can look at simulations but not run them or open the audit log", 
   await expect(page.getByText("needs the analyst role")).toBeVisible();
   await expect(page.getByRole("button", { name: "Run simulation" })).toBeDisabled();
   await page.goto("/guide");
-  await expect(page.getByText("Asks for a code or password")).toBeVisible();
+  await expect(page.getByText("Asks for a code, password or card details")).toBeVisible();
   await expect(page.getByRole("button", { name: "Change rules" })).toHaveCount(0);
 });
 
@@ -43,12 +43,20 @@ test("the privacy page shows the code of the certificate, if the server has one"
   await expect(page.getByText("E4AC D315 B583 0BE2 88C4")).toBeVisible();
 });
 
+test("the API page works with its own headers", async ({ page }) => {
+  await page.goto("/docs");
+  await expect(page.getByRole("heading", { name: /MessageSafe API/ })).toBeVisible();
+  await page.getByRole("button", { name: /GET.*health/ }).click();
+  await expect(page.getByRole("button", { name: "Try it out" })).toBeVisible();
+});
+
 test("every page fits a small phone, without errors or requests to other sites", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   const problems = watch(page);
   await signIn(page, "admin");
   for (const path of ["/", "/samples", "/guide", "/lab", "/lab/simulation", "/lab/examples", "/privacy", "/audit"]) {
-    await page.goto(path);
+    const answer = await page.goto(path);
+    expect(answer?.headers()["content-security-policy"]).toContain("default-src 'self'");
     await page.waitForLoadState("networkidle");
     const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(extra, `${path} is wider than the screen`).toBe(0);
