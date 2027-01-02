@@ -10,95 +10,95 @@
  "api": {
   "Sign in": {
    "times": 20,
-   "median_ms": 76.5,
-   "p95_ms": 90.1
+   "median_ms": 78.7,
+   "p95_ms": 91.7
   },
   "Analyze a message": {
    "times": 100,
-   "median_ms": 11.5,
-   "p95_ms": 16.5
+   "median_ms": 12.5,
+   "p95_ms": 17.1
   },
   "Save a case": {
    "times": 40,
-   "median_ms": 17.2,
-   "p95_ms": 26.2
+   "median_ms": 17.1,
+   "p95_ms": 23.5
   },
   "List of saved cases": {
    "times": 100,
-   "median_ms": 11.8,
-   "p95_ms": 17.7
+   "median_ms": 12.6,
+   "p95_ms": 17.4
   },
   "New simulation, 160 messages": {
    "times": 40,
-   "median_ms": 38.8,
-   "p95_ms": 55
+   "median_ms": 42.3,
+   "p95_ms": 53.9
   },
   "All messages of a simulation": {
    "times": 60,
-   "median_ms": 16,
-   "p95_ms": 23.4
+   "median_ms": 16.4,
+   "p95_ms": 22
   },
   "Compare two simulations": {
    "times": 60,
-   "median_ms": 15.4,
-   "p95_ms": 26.4
+   "median_ms": 21,
+   "p95_ms": 34.1
   },
   "Repeat with 30 seeds": {
    "times": 20,
-   "median_ms": 27,
-   "p95_ms": 36.7
+   "median_ms": 26,
+   "p95_ms": 32.5
   },
   "Suggest thresholds": {
    "times": 20,
-   "median_ms": 37.7,
-   "p95_ms": 42.3
+   "median_ms": 35.7,
+   "p95_ms": 39.8
   },
   "Model results": {
    "times": 60,
-   "median_ms": 12.9,
-   "p95_ms": 17.7
+   "median_ms": 12.3,
+   "p95_ms": 17.5
   }
  },
  "web": {
   "Open Scan message": {
    "times": 15,
-   "median_ms": 175.7,
-   "p95_ms": 247.4
+   "median_ms": 176.9,
+   "p95_ms": 208.9
   },
   "Open My cases": {
    "times": 15,
-   "median_ms": 120.7,
-   "p95_ms": 152.1
+   "median_ms": 104.3,
+   "p95_ms": 136.4
   },
   "Open Safety guide": {
    "times": 15,
-   "median_ms": 69.1,
-   "p95_ms": 138.5
+   "median_ms": 63.1,
+   "p95_ms": 103.7
   },
   "Open Test results": {
    "times": 15,
-   "median_ms": 422,
-   "p95_ms": 441.2
+   "median_ms": 411.9,
+   "p95_ms": 441.5
   },
   "Open Simulation": {
    "times": 15,
-   "median_ms": 465.2,
-   "p95_ms": 527.7
+   "median_ms": 460.1,
+   "p95_ms": 472.8
   },
   "Press Analyze sample": {
    "times": 15,
-   "median_ms": 32.2,
-   "p95_ms": 48.1
+   "median_ms": 46.3,
+   "p95_ms": 48.2
   },
   "Press Run simulation": {
    "times": 15,
-   "median_ms": 193.5,
-   "p95_ms": 259.9
+   "median_ms": 192.4,
+   "p95_ms": 259.7
   }
  },
  "same_seed": {
   "model_version": "v1",
-  "ruleset_version": "v1",
+  "ruleset_version": "v2",
   "repeats": 5,
   "result_codes": {
    "nb, seed 42": "4095b85a1a7d01c6",
