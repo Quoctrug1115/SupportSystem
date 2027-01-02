@@ -1,0 +1,43 @@
+# What the system recommends. The table that picks one of these is in decision.py.
+# The wording never says that a message IS a scam, only that it shows signs of one.
+
+[no_action]
+title = { en = "No action needed", vi = "Không cần làm gì" }
+advice.en = ["Nothing suspicious was found. Stay alert if you do not know the sender."]
+advice.vi = ["Không thấy dấu hiệu đáng ngờ. Vẫn nên cẩn thận nếu bạn không biết người gửi."]
+
+[review]
+title = { en = "Review it yourself", vi = "Bạn hãy tự xem lại" }
+advice.en = ["The system does not have enough evidence to decide.", "Read the message again and check who sent it before you reply."]
+advice.vi = ["Hệ thống chưa đủ căn cứ để quyết định.", "Hãy đọc lại tin và kiểm tra người gửi trước khi trả lời."]
+
+[verify_source]
+title = { en = "Verify the source", vi = "Kiểm tra nguồn gửi" }
+advice.en = [
+  "Never share an OTP, PIN or password, whoever asks.",
+  "Contact the sender through an official app, website or hotline that you already know.",
+  "Do not use the link or phone number in this message.",
+]
+advice.vi = [
+  "Không đưa mã OTP, mã PIN hay mật khẩu cho bất kỳ ai.",
+  "Liên hệ người gửi qua ứng dụng, trang web hoặc tổng đài chính thức mà bạn đã biết.",
+  "Không dùng đường link hay số điện thoại trong tin này.",
+]
+
+[caution]
+title = { en = "Caution: looks like spam", vi = "Cẩn thận: giống tin rác" }
+advice.en = ["Do not reply, call back or open links.", "Block the sender if you do not know them."]
+advice.vi = ["Không trả lời, gọi lại hay mở link.", "Chặn người gửi nếu bạn không quen."]
+
+[caution_verify]
+title = { en = "Caution: check the source", vi = "Cẩn thận: kiểm tra nguồn gửi" }
+advice.en = [
+  "Do not reply, call back or open links.",
+  "Never share an OTP, PIN or password, whoever asks.",
+  "If it might be real, contact the organization through an official app, website or hotline.",
+]
+advice.vi = [
+  "Không trả lời, gọi lại hay mở link.",
+  "Không đưa mã OTP, mã PIN hay mật khẩu cho bất kỳ ai.",
+  "Nếu nghĩ tin có thể là thật, hãy liên hệ tổ chức đó qua ứng dụng, trang web hoặc tổng đài chính thức.",
+]
