@@ -1,0 +1,4 @@
+﻿id,label,scam_type
+VN-001,normal,
+VN-002,suspicious,account_threat
+VN-003,suspicious,family_emergency
