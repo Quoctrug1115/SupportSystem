@@ -1,9 +1,23 @@
 # Demo script
 
+*Bản tiếng Việt: [DEMO_SCRIPT.vi.md](DEMO_SCRIPT.vi.md)*
+
 For the people who present MessageSafe on Tuesday, 5 January 2027. Each step says what to do, what appears on the screen
 and what to say. All numbers were checked on a new system with model v1 and rules v2.
 
 **The full demo takes about 11 minutes, the short version about 7.** These times are a plan. Measure them in the rehearsal.
+
+**Other documents of the project:**
+
+| Document | Open it for |
+|---|---|
+| [Run guide](RUN_GUIDE.md) | Starting MessageSafe, connecting the phone, solving problems |
+| [Data](DATA.md) | Where the messages come from, cleaning, how they are split, database |
+| [API](API.md) | Sign-in, roles, the meaning of each result |
+| [Test scenarios](TEST_SCENARIOS.md) | What was tested, [devices that still have to be tried](TEST_SCENARIOS.md#3-devices-that-still-have-to-be-tried), [timed tasks](TEST_SCENARIOS.md#4-timed-tasks) |
+| [Plan](PLAN.md) | What is finished, what is left |
+
+**Contents:**
 
 1. [Three messages to get across](#1-three-messages-to-get-across)
 2. [Before the demo](#2-before-the-demo)
@@ -12,6 +26,7 @@ and what to say. All numbers were checked on a new system with model v1 and rule
 5. [Questions you may get](#5-questions-you-may-get)
 6. [Messages to try live](#6-messages-to-try-live)
 7. [What the assignment asks for, and where it appears](#7-what-the-assignment-asks-for-and-where-it-appears)
+8. [Sources](#8-sources)
 
 ## 1. Three messages to get across
 
@@ -83,8 +98,8 @@ With three speakers, change after step 5 and after step 7.
 **Say:**
 
 - "MessageSafe helps people to judge a message. Every message gets two separate results."
-- "The spam score comes from a model that learned from 5,574 public messages. The scam warnings come from eleven rules that
-  we wrote ourselves."
+- "The spam score comes from a model that learned on a public set of 5,574 messages. The scam warnings come from eleven
+  rules that we wrote ourselves."
 - "These are prepared messages. MessageSafe is not connected to any phone network, and it never reads or sends SMS."
 
 ### Step 2. A normal message (scenario A)
@@ -134,7 +149,8 @@ test, this happened with 23 of 1,019 messages, and all 23 were normal."
 - "This message is invented and marked. We never use such messages to measure anything."
 - "The model only learned English, so there is no spam score. The rules know Vietnamese, with and without accents. They found
   the request for a code, the threat, the link, the name of a bank and the time pressure."
-- "The person decides and writes down why. Only now something is stored, and personal details are masked first."
+- "The person decides and writes down why. Only now something is stored, and phone numbers, links and codes are masked
+  first."
 
 ### Step 6. Three models
 
@@ -237,8 +253,9 @@ Bayes. We chose it before we looked at the test. On the test, the differences ar
 Spam counts more in training. For Logistic Regression, this raised the Macro-F1 in cross-validation from 0.958 to 0.969.
 
 **Where do 10 and 90 come from?**
-From the costs. If one mistake is as bad as ten reviews, a review pays off between 10% and 90%. That a mistake is as bad as
-ten reviews is our assumption. The user can change it in the simulation.
+From the costs. If one mistake is as bad as ten reviews, a review pays off between 10% and 90%. The idea is known as Chow's
+rule, from 1970 ([survey](https://arxiv.org/abs/2107.11277)). That a mistake is as bad as ten reviews is our assumption. The
+user can change it in the simulation.
 
 **Why is the suggestion not always the cheapest one?**
 The formula is best on average if the scores are accurate. The cheapest pair is fitted to exactly these messages, so part of
@@ -249,11 +266,29 @@ We do not know yet. The public data only says spam or not. We only measured the 
 messages.
 
 **Why rules and not a model for the scams?**
-There are no public messages with scam labels that we could learn from, and no message in our data contains the word OTP.
-Rules can be explained one by one, and an admin can change them. Every change is a new version.
+The data of the assignment only has the labels spam and ham, and no message in it contains the word OTP, so a model cannot
+learn the signs of a scam from it. Rules can be explained one by one, and an admin can change them. Every change is a new
+version. Other public data does have scam labels, for example
+[5,971 English messages by Mishra and Soni](https://data.mendeley.com/datasets/f45bkkt8pr/1). Training a model on it, to
+compare it with our rules, would be a good next step.
+
+**Where do the eleven rules come from?**
+We wrote them ourselves, from well-known tricks, and checked them on the training messages. The official
+[handbook of the Authority of Information Security](https://tuphap.hatinh.gov.vn/storage/files/1/5KYNANGPHONGTRANHLDTT_FN-600%20%281%29.pdf)
+(in Vietnamese) describes the same signs.
+
+**Why does a Vietnamese message get no spam score?**
+The model only learned from English messages, so a score for Vietnamese would be a guess. The warning signs still work for
+Vietnamese. A [paper from 2016](https://arxiv.org/abs/1705.04003) describes a set of 6,599 Vietnamese messages with spam
+labels. Training on a set like this would be a good next step too.
+
+**Why is the interface in English?**
+The assignment asks for it. The explanations of the warnings already exist in Vietnamese in the system, so a Vietnamese
+interface can be added later.
 
 **Does a real message with a code get a warning?**
-No. Show **Genuine OTP notice, in English** under **More samples**. Asking for a code is a sign, sending one is not.
+No. In **Scan message**, click **More samples** and pick the row **Genuine OTP notice, in Vietnamese**. The column
+**Scam warning** says "None". Asking for a code is a sign, sending one is not.
 
 **Why do you keep similar messages together when you split the data?**
 Spammers send the same text many times. With a random split, near copies of test messages are in the training data. Then the
@@ -268,8 +303,9 @@ It works without internet, but it needs our server on the laptop. All results co
 phone can never disagree.
 
 **Why does the browser warn about the address?**
-This laptop made the certificate itself. The connection is encrypted, but no authority has confirmed who we are. The app
-shows a code that we compared once. It refuses every other server.
+This laptop made the certificate itself. The connection is encrypted, but no authority has confirmed who we are. None can
+do this for the address `localhost`, because every computer uses it for itself. The app shows a code that we compared once.
+It refuses every other server.
 
 **What happens to my message?**
 Nothing is stored or logged when you analyze it. Only **Save case** stores it, after masking. You can clear the text or
@@ -294,6 +330,10 @@ If someone wants to see another message, type one of these. We know what happens
 
 | Message | Result |
 |---|---|
+| `Mẹ ơi con đổi số mới, chuyển giúp con 2 triệu` | No spam score. Scam warning with 6 points |
+| `Tai khoan cua ban bi khoa, vui long gui ma OTP de mo lai` | No spam score. Scam warning with 6 points, although the accents are missing |
+| `Tối nay 7h mình học nhóm ở thư viện nhé` | No spam score, no scam warning. "Review it yourself" |
+| `Cho mình mượn 500k nhé, mai mình trả` | No spam score. Scam warning with 3 points. **If it really is a friend, this is a false alarm**, but calling before sending money is still good advice |
 | `Mom, I lost my phone. This is my new number. Please send 200 dollars today` | Spam score 2, Low. Scam warning with 6 points |
 | `Please buy 3 Apple gift cards and send me the codes` | Spam score 2, Low. Scam warning with 3 points |
 | `Your OTP code is 482913. Never share it with anyone.` | Spam score 17, Uncertain. No scam warning |
@@ -318,3 +358,19 @@ If the system judges a message from the audience wrongly, say so. Then explain t
 | The same data on web and mobile, with run ID and versions | 8 |
 | Prepared data only, no SMS access, no message sent, no number called | 1, 8 |
 | Roles, audit log, protected text | 5, 9 |
+
+## 8. Sources
+
+All pages were opened on 2 January 2027. All numbers in the steps come from MessageSafe itself. The other documents have their
+own list at the end.
+
+| Source | Used for |
+|---|---|
+| [SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection), UCI Machine Learning Repository, 2011 | Steps 1 and 10: the 5,574 messages and their age |
+| [f1_score](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.f1_score.html), scikit-learn | Step 6: what Macro-F1 means |
+| [Machine Learning with a Reject Option: A survey](https://arxiv.org/abs/2107.11277), Hendrickx and others, 2021 | Step 7 and the question about 10 and 90 |
+| [SMS Phishing Dataset](https://data.mendeley.com/datasets/f45bkkt8pr/1), Mishra and Soni, 2022 | The question about rules and models |
+| [Skills for recognizing and preventing online scams](https://tuphap.hatinh.gov.vn/storage/files/1/5KYNANGPHONGTRANHLDTT_FN-600%20%281%29.pdf) (in Vietnamese), Authority of Information Security of Vietnam, 2024 | The question about the eleven rules |
+| [Content-based Approach for Vietnamese Spam SMS Filtering](https://arxiv.org/abs/1705.04003), Pham and Le-Hong, 2016 | The question about Vietnamese messages |
+| [Certificates for localhost](https://letsencrypt.org/docs/certificates-for-localhost/), Let's Encrypt | The question about the warning of the browser |
+| [scrcpy](https://github.com/Genymobile/scrcpy) and its [page for Linux](https://github.com/Genymobile/scrcpy/blob/master/doc/linux.md) | Section 2: the phone on the projector |
