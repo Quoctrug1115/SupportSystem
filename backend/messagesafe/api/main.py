@@ -3,6 +3,8 @@
 Run: make api, then open http://localhost:8000/docs
 """
 
+import base64
+import hashlib
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -34,6 +36,11 @@ app = FastAPI(
 errors.install(app)
 
 
+# An answer is data, never a page: a browser must not run it, guess another type or show it inside another site.
+ONLY_DATA = {"Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'", "X-Content-Type-Options": "nosniff",
+             "X-Frame-Options": "DENY", "Referrer-Policy": "same-origin"}
+
+
 @app.middleware("http")
 async def common_headers(request: Request, call_next):
     started = time.perf_counter()
@@ -41,6 +48,8 @@ async def common_headers(request: Request, call_next):
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"  # answers may contain message text
         response.headers["Server-Timing"] = f"app;dur={(time.perf_counter() - started) * 1000:.1f}"
+    for name, value in ONLY_DATA.items():
+        response.headers.setdefault(name, value)
     return response
 
 
@@ -62,5 +71,10 @@ app.mount("/docs/files", StaticFiles(directory=Path(__file__).parent / "swagger"
 
 @app.get("/docs", include_in_schema=False)
 def docs():
-    return get_swagger_ui_html(openapi_url=app.openapi_url, title="MessageSafe API", swagger_js_url="/docs/files/swagger-ui-bundle.js",
+    page = get_swagger_ui_html(openapi_url=app.openapi_url, title="MessageSafe API", swagger_js_url="/docs/files/swagger-ui-bundle.js",
                                swagger_css_url="/docs/files/swagger-ui.css", swagger_favicon_url="data:,", swagger_ui_parameters={"persistAuthorization": False})
+    script = page.body.split(b"<script>")[1].split(b"</script>")[0]  # starts the page; its hash allows this script and no other
+    code = base64.b64encode(hashlib.sha256(script).digest()).decode()
+    page.headers["Content-Security-Policy"] = (f"default-src 'self'; script-src 'self' 'sha256-{code}'; style-src 'self' 'unsafe-inline'; "
+                                               "img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+    return page
