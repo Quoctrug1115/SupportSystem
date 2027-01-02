@@ -52,11 +52,11 @@ class LinearTextModel:
         return Score(_sigmoid(log_odds), len(known), self.bias, contributions)
 
     def save(self, path: Path) -> None:
-        path.write_text(json.dumps(self.__dict__, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n")
+        path.write_text(json.dumps(self.__dict__, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
 
     @classmethod
     def load(cls, path: Path) -> "LinearTextModel":
-        data = json.loads(path.read_text())
+        data = json.loads(path.read_text(encoding="utf-8"))
         data["features"] = {p: tuple(v) for p, v in data["features"].items()}
         return cls(**data)
 
