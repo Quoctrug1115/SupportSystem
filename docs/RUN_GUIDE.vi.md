@@ -292,3 +292,19 @@ make dev       # bật tất cả, dừng bằng Ctrl+C
 | `This is a different server, or it has a new certificate` | Bạn vừa đổi giữa hai cách chạy, hoặc vừa làm lại từ đầu. Ở trang đăng nhập, chọn **Change**, **Save**, rồi so mã lại. |
 | `adb devices` không hiện điện thoại, hoặc hiện `unauthorized` | Mở khóa điện thoại và bấm đồng ý. Trên Windows, một số máy cần cài thêm [driver USB](https://developer.android.com/studio/run/oem-usb). |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | Gỡ bản MessageSafe cũ trên điện thoại, rồi cài lại. |
+
+## Nguồn tham khảo
+
+Tất cả các trang được mở ngày 02/01/2027. Các bước cho Windows và macOS được viết theo những trang này. Đến nay nhóm mới thử
+hướng dẫn này trên Linux.
+
+| Nguồn | Dùng cho |
+|---|---|
+| Docker: [Windows](https://docs.docker.com/desktop/setup/install/windows-install/), [macOS](https://docs.docker.com/desktop/setup/install/mac-install/), [Ubuntu](https://docs.docker.com/engine/install/ubuntu/), [sau khi cài trên Linux](https://docs.docker.com/engine/install/linux-postinstall/), [xử lý lỗi](https://docs.docker.com/desktop/troubleshoot-and-support/troubleshoot/topics/) | Phần 2: yêu cầu về máy và cách cài. Windows bản Home là đủ, vì MessageSafe chỉ dùng Linux container |
+| Microsoft: [ảo hóa](https://support.microsoft.com/windows/enable-virtualization-on-windows-c5578302-6e43-4b4b-a449-8ced115f58e1), [các lệnh WSL](https://learn.microsoft.com/en-us/windows/wsl/basic-commands) | Phần 2 và 6: những gì Docker cần trên Windows, và Ubuntu chạy trong Windows |
+| uv: [cài đặt](https://docs.astral.sh/uv/getting-started/installation/), [chạy script](https://docs.astral.sh/uv/guides/scripts/) | Phần 3: cách cài uv, và vì sao chỉ cần `uv run start.py` |
+| [Certificates for localhost](https://letsencrypt.org/docs/certificates-for-localhost/), Let's Encrypt | Phần 4: không tổ chức nào cấp được chứng chỉ cho địa chỉ này, nên máy bạn phải tự tạo |
+| [Bug 231035](https://bugs.webkit.org/show_bug.cgi?id=231035), WebKit | Phần 4: vì sao Safari không giữ đăng nhập trên <http://localhost:5173> |
+| Android Developers: [adb](https://developer.android.com/tools/releases/platform-tools), [tùy chọn nhà phát triển](https://developer.android.com/studio/debug/dev-options), [driver USB](https://developer.android.com/studio/run/oem-usb) | Phần 5: kết nối điện thoại |
+| [winget](https://github.com/microsoft/winget-pkgs/tree/master/manifests/g/Google/PlatformTools), [Homebrew](https://formulae.brew.sh/cask/android-platform-tools) | Phần 5: các lệnh cài `adb` |
+| [Git for Windows](https://git-scm.com/downloads/win), [Node.js](https://nodejs.org/en/download), [Python 3.12 trên Homebrew](https://formulae.brew.sh/formula/python@3.12) | Phần 1 và 6: các chương trình khác cần cài |
