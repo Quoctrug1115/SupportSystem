@@ -64,3 +64,13 @@ Cột `scam_type`, chỉ điền khi là `suspicious`. Nếu tin có nhiều ki�
 ## Nộp lại
 
 Ba file: `messages.csv`, `labels_1.csv`, `labels_2.csv`. Lưu dạng CSV UTF-8 rồi gửi cho bạn phụ trách code.
+
+## Nguồn tham khảo
+
+Tất cả các trang được mở ngày 02/01/2027.
+
+| Nguồn | Dùng cho |
+|---|---|
+| [Kỹ năng nhận diện và phòng chống lừa đảo trực tuyến](https://tuphap.hatinh.gov.vn/storage/files/1/5KYNANGPHONGTRANHLDTT_FN-600%20%281%29.pdf), Cục An toàn thông tin, 2024 | Bước 3: mô tả các kiểu lừa đảo thường gặp. Hãy đọc khi bạn phân vân về một tin |
+| [Example domains](https://www.iana.org/help/example-domains), IANA | Bước 2: `example.com` được dành riêng để làm ví dụ, nên không ai mua được địa chỉ này để lừa đảo |
+| [cohen_kappa_score](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html), scikit-learn | Bước 3: cách đo mức độ đồng ý giữa hai người |
