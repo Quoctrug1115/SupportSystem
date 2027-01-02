@@ -80,9 +80,11 @@ class _HomeScreenState extends State<HomeScreen> {
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 0, 4, 4),
               sliver: SliverToBoxAdapter(
-                child: Row(
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Expanded(child: Semantics(header: true, child: Text(t.reviewList, style: style.titleMedium))),
+                    Semantics(header: true, child: Text(t.reviewList, style: style.titleMedium)),
                     PopupMenuButton<_Filter>(
                       tooltip: t.filter,
                       color: Colors.white,
@@ -91,6 +93,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Padding(
                         padding: const EdgeInsets.all(12),
                         child: Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(_filter.name(t), style: style.labelLarge?.copyWith(color: AppColors.brand)),
                             const Icon(Icons.arrow_drop_down, color: AppColors.brand),
@@ -170,36 +173,36 @@ class _Numbers extends StatelessWidget {
     final t = context.t;
     final style = Theme.of(context).textTheme;
     int count(_Filter filter) => demo.items.where(filter.accepts).length;
+    final tiles = [(_Filter.all, t.messages), (_Filter.high, t.spamSignals), (_Filter.review, t.needsReview), (_Filter.warnings, t.scamWarnings)];
     return Section(
       children: [
         Text(t.demoSession(demo.run.code), style: style.bodySmall),
         const SizedBox(height: 8),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final (tile, name) in [(_Filter.all, t.messages), (_Filter.high, t.spamSignals), (_Filter.review, t.needsReview), (_Filter.warnings, t.scamWarnings)])
-              Expanded(
-                child: Semantics(
-                  button: true,
-                  selected: tile == filter,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(8),
-                    onTap: () => onFilter(tile),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                      decoration: BoxDecoration(color: tile == filter ? AppColors.brandTint : null, borderRadius: BorderRadius.circular(8)),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('${count(tile)}', style: const TextStyle(fontSize: 26, height: 1.2, fontWeight: FontWeight.w700)),
-                          Text(name, style: style.bodySmall),
-                        ],
-                      ),
-                    ),
+        NumberTiles(
+          names: [for (final (_, name) in tiles) name],
+          padding: 12,
+          tile: (i) {
+            final (tile, name) = tiles[i];
+            return Semantics(
+              button: true,
+              selected: tile == filter,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => onFilter(tile),
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(color: tile == filter ? AppColors.brandTint : null, borderRadius: BorderRadius.circular(8)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${count(tile)}', style: const TextStyle(fontSize: 26, height: 1.2, fontWeight: FontWeight.w700)),
+                      Text(name, style: style.bodySmall),
+                    ],
                   ),
                 ),
               ),
-          ],
+            );
+          },
         ),
       ],
     );
@@ -282,22 +285,28 @@ class _CheckMessageState extends State<_CheckMessage> {
     return Section(
       title: t.pickOrPaste,
       children: [
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final sample in widget.samples.where((sample) => sample.inDemo))
-              ChoiceChip(
-                label: Text(sample.title),
-                selected: sample == _sample,
-                onSelected: (_) => _pick(sample),
-                showCheckmark: false,
-                backgroundColor: Colors.white,
-                selectedColor: AppColors.brandTint,
-                side: BorderSide(color: sample == _sample ? AppColors.brand : AppColors.line),
-                labelStyle: TextStyle(fontFamily: 'BeVietnamPro', fontSize: 13, fontWeight: FontWeight.w500, color: sample == _sample ? AppColors.brand : AppColors.soft),
-              ),
-            TextButton(onPressed: _more, child: Text(t.moreSamples)),
-          ],
+        LayoutBuilder(
+          builder: (context, box) => Wrap(
+            spacing: 8,
+            children: [
+              for (final sample in widget.samples.where((sample) => sample.inDemo))
+                ChoiceChip(
+                  // A chip forgets its own edges (34) when it counts the lines of a long name, so the width is set here.
+                  label: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: box.maxWidth - 36),
+                    child: Text(sample.title, softWrap: true, maxLines: 4),
+                  ),
+                  selected: sample == _sample,
+                  onSelected: (_) => _pick(sample),
+                  showCheckmark: false,
+                  backgroundColor: Colors.white,
+                  selectedColor: AppColors.brandTint,
+                  side: BorderSide(color: sample == _sample ? AppColors.brand : AppColors.line),
+                  labelStyle: TextStyle(fontFamily: 'BeVietnamPro', fontSize: 13, fontWeight: FontWeight.w500, color: sample == _sample ? AppColors.brand : AppColors.soft),
+                ),
+              TextButton(onPressed: _more, child: Text(t.moreSamples)),
+            ],
+          ),
         ),
         const SizedBox(height: 8),
         FieldBox(
