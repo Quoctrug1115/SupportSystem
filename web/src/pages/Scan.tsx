@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Download, Pause, Play, RotateCcw } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
-import { type Analysis, api, download, type Level, ok, type RunItem } from "../api/client";
+import { type Analysis, api, download, type Level, ok, type Run, type RunItem } from "../api/client";
 import { useRunItem, useRunItems, useRuns, useSamples } from "../api/queries";
 import { AnalysisView } from "../components/AnalysisView";
 import { Action, LevelChip, WarningChip } from "../components/results";
@@ -89,6 +89,11 @@ export function Scan() {
     // On small screens the details are below the list.
     if (window.matchMedia("(width < 80rem)").matches) panel.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+  const sessionName = (r: Run) => {
+    if (r.owner !== null) return t.scan.runSession(r.code, r.settings.seed, r.owner);
+    // A database from before the newest rules has an older demo session as well.
+    return r.id === demo?.id ? t.scan.demoSession(r.summary.messages) : t.scan.oldDemoSession(r.code, r.versions.ruleset_version);
+  };
   const sessions = [...(demo ? [demo] : []), ...(runs.data?.items ?? []).filter((r) => r.id !== demo?.id)];
 
   return (
@@ -100,7 +105,7 @@ export function Scan() {
           hideLabel
           className="max-w-full"
           value={String(runId ?? "")}
-          options={sessions.map((r) => [String(r.id), r.owner === null ? t.scan.demoSession(r.summary.messages) : t.scan.runSession(r.code, r.settings.seed, r.owner)] as const)}
+          options={sessions.map((r) => [String(r.id), sessionName(r)] as const)}
           onChange={(id) => {
             setChosenRun(Number(id));
             setPosition(null);
@@ -142,6 +147,7 @@ export function Scan() {
           onCleared={() => setChecked(null)}
         />
         <History
+          key={runId}
           items={arrived}
           loading={items.isPending && !items.error}
           filter={filter}
