@@ -9,6 +9,9 @@ node_modules/
 web/dist/
 web/test-results/
 
+# Database, certificate and web app of `uv run start.py`
+local-data/
+
 # Downloaded or rebuilt by `make data`
 data/raw/
 data/processed/*.parquet
