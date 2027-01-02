@@ -166,7 +166,7 @@ class LegendItem extends StatelessWidget {
   final Widget mark;
 
   @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [mark, const SizedBox(width: 6), Text(text, style: Theme.of(context).textTheme.bodySmall)]);
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [mark, const SizedBox(width: 6), Flexible(child: Text(text, style: Theme.of(context).textTheme.bodySmall))]);
 }
 
 class _SpamScore extends StatelessWidget {
@@ -200,11 +200,23 @@ class _SpamScore extends StatelessWidget {
           Text(t.influences, style: style.titleSmall),
           const SizedBox(height: 4),
           for (final phrase in phrases) _Influence(phrase, strongest),
-          Row(
-            children: [
-              const Spacer(),
-              SizedBox(width: _Influence.barWidth, child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(t.towardsNormal, style: style.bodySmall), Text(t.towardsSpam, style: style.bodySmall)])),
-            ],
+          Align(
+            alignment: Alignment.centerRight,
+            child: SizedBox(
+              width: _Influence.barWidth,
+              // Large text gets smaller here, because both words have to stay under their side of the bars.
+              child: FittedBox(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: _Influence.barWidth),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    spacing: 8,
+                    children: [Text(t.towardsNormal, style: style.bodySmall), Text(t.towardsSpam, style: style.bodySmall)],
+                  ),
+                ),
+              ),
+            ),
           ),
         ],
       ],
@@ -362,14 +374,16 @@ class FactRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Flexible(child: Text(name, style: TextStyle(color: strong ? AppColors.ink : AppColors.soft, fontWeight: strong ? FontWeight.w600 : null))),
-        const SizedBox(width: 12),
-        Flexible(child: Text(value, textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w600))),
-      ],
+    child: SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween, // the value goes to the next line when it does not fit next to the name
+        spacing: 12,
+        children: [
+          Text(name, style: TextStyle(color: strong ? AppColors.ink : AppColors.soft, fontWeight: strong ? FontWeight.w600 : null)),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
+        ],
+      ),
     ),
   );
 }
