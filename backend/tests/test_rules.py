@@ -1,9 +1,9 @@
+import hashlib
 import time
-import tomllib
 
 import pytest
 
-from messagesafe.rules import RESOURCES, RuleSet
+from messagesafe.rules import RESOURCES, RULES_VERSION, RuleSet, rule_file
 from messagesafe.textnorm import clean, fold, tokenize
 
 RULES = RuleSet.load()
@@ -38,6 +38,11 @@ SCAMS = [
     ("app_install", "en", "Install AnyDesk so our technician can fix your computer"),
     ("family_emergency", "en", "Hi mum, I lost my phone, this is my new number. Can you send me £500"),
     ("link", "en", "Your bank needs you to confirm a login at http://bank.example.com"),
+    ("money_transfer", "en", "I need you to purchase gift cards for a client, send me the codes when done"),
+    ("money_transfer", "vi", "Bạn cho em mượn tạm 5 triệu, tối em gửi lại"),
+    ("job_loan", "en", "Triple your savings with our trading robot, zero risk"),
+    ("problem", "en", "Your computer has a virus, call technical support immediately"),
+    ("link", "vi", "Quét mã QR để nhận tiền hoàn từ sàn"),
 ]
 
 NORMAL = [
@@ -102,9 +107,24 @@ def test_evidence_points_at_the_words():
     assert text[start:end] == "SEND us your one-time password"
 
 
-def test_rule_file_is_complete():
-    data = tomllib.loads((RESOURCES / "ruleset_v1.toml").read_text(encoding="utf-8"))
-    assert len({r["id"] for r in data["rules"]}) == len(data["rules"]) == 10
+@pytest.mark.parametrize("version, sha256", [
+    ("v1", "d151a7321195723685058590f1f0629ac4c8ae13a335352a21385a761271f9a2"),
+    ("v2", "b73300803fa06df0649ac38483c770cf2eef63889e504a9c65a66e0c0af16dfe"),
+])
+def test_rule_files_never_change(version, sha256):
+    """Saved cases and runs refer to them, and v2 is the version to measure on the labeled Vietnamese set.
+
+    To change a rule, copy the newest file to a new version, change that one and set RULES_VERSION.
+    """
+    content = (RESOURCES / f"ruleset_{version}.toml").read_text(encoding="utf-8")
+    assert hashlib.sha256(content.encode()).hexdigest() == sha256
+    assert RuleSet.load(version).version == version
+
+
+@pytest.mark.parametrize("version, rules", [("v1", 10), ("v2", 11)])
+def test_rule_files_are_complete(version, rules):
+    data = rule_file(version)
+    assert len({r["id"] for r in data["rules"]}) == len(data["rules"]) == rules
     for rule in data["rules"]:
         assert rule["weight"] in (1, 2, 3)
         assert all(rule[field][lang] for field in ("title", "reason") for lang in ("en", "vi"))
@@ -124,4 +144,4 @@ def test_rules_can_be_switched_off_or_reweighted_without_touching_the_original()
     adjusted = RULES.with_settings({"urgency": {"enabled": False}, "link": {"weight": 1}}, "test")
     result = adjusted.check(tokens, text, "en")
     assert (result.points, [s.id for s in result.signs], adjusted.version) == (1, ["link"], "test")
-    assert RULES.check(tokens, text, "en").points == 3 and RULES.version == "v1"
+    assert RULES.check(tokens, text, "en").points == 3 and RULES.version == RULES_VERSION
