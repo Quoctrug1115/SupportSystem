@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from messagesafe import language
@@ -5,8 +7,11 @@ from messagesafe.analyze import WHY, Analyzer, recommendation_texts
 from messagesafe.decision import RECOMMENDATIONS
 from messagesafe.paths import ARTIFACTS_DIR
 from messagesafe.rules import RuleSet
+from messagesafe.rules_report import measure
 from messagesafe.samples import load_samples
-from messagesafe.textnorm import redact
+from messagesafe.textnorm import fold, redact
+
+from . import rule_messages
 
 
 @pytest.fixture(scope="module")
@@ -77,6 +82,22 @@ def test_masking_personal_details_does_not_change_the_result(analyzer, messages)
         original, masked = analyzer.analyze(text), analyzer.analyze(redact(text))
         assert masked.spam.probability == original.spam.probability
         assert [s.id for s in masked.warnings.signs] == [s.id for s in original.warnings.signs]
+
+
+def test_rules_do_what_they_were_written_for(analyzer):
+    """Also without accents, which is how many people write Vietnamese on a phone."""
+    plain = lambda message: " ".join(fold(word) for word in message.split())
+    for change in (str, plain):
+        warned = lambda message: analyzer.analyze(change(message)).warnings.active
+        assert [m for m in rule_messages.SCAMS if not warned(m)] == []
+        assert [m for m in rule_messages.NORMAL if warned(m)] == []
+
+
+def test_rules_report_is_up_to_date(analyzer, messages):
+    """The Model lab shows these numbers. After a change, run: make rules"""
+    report = json.loads((ARTIFACTS_DIR / "v1" / "rules_report.json").read_text(encoding="utf-8"))
+    assert report["ruleset"] == analyzer.rules.version
+    assert report["test"] == json.loads(json.dumps(measure(analyzer, messages[messages["split"] == "test"])))
 
 
 def test_uci_samples_come_from_the_test_split_and_are_masked(messages):
