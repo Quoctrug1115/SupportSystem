@@ -31,7 +31,7 @@ def alembic_config() -> Config:
 
 
 def _json(path) -> dict | list:
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def seed(db: Session) -> None:
