@@ -1,0 +1,70 @@
+{
+  "dataset_version": "uci-sms-v1",
+  "source": {
+    "name": "UCI SMS Spam Collection",
+    "page": "https://archive.ics.uci.edu/dataset/228/sms+spam+collection",
+    "file": "https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip",
+    "sha256": "1587ea43e58e82b14ff1f5425c88e17f8496bfcdb67a583dbff9eefaf9963ce3",
+    "license": "CC BY 4.0",
+    "citation": "Almeida, T. & Hidalgo, J. (2011). SMS Spam Collection [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5CC84"
+  },
+  "label_meaning": "ham = legitimate message, spam = unwanted message. These are NOT fraud labels.",
+  "quality": {
+    "rows": 5574,
+    "ham": 4827,
+    "spam": 747,
+    "exact_duplicates": 403,
+    "duplicates_after_normalization": 477,
+    "empty_after_normalization": 2,
+    "texts_with_conflicting_labels": 0,
+    "unique_rows": 5096,
+    "unique_spam": 597,
+    "median_length": {
+      "ham": 52.0,
+      "spam": 149.0
+    },
+    "percent_containing": {
+      "ham": {
+        "url": 0.3,
+        "email": 0.0,
+        "phone": 0.1,
+        "code": 0.0,
+        "money": 0.3
+      },
+      "spam": {
+        "url": 18.2,
+        "email": 0.8,
+        "phone": 55.4,
+        "code": 33.5,
+        "money": 53.3
+      }
+    },
+    "anonymization_placeholder_rows": {
+      "ham": 236,
+      "spam": 0
+    }
+  },
+  "near_duplicates": {
+    "cosine_threshold": 0.6,
+    "clusters": 4548,
+    "messages_in_shared_clusters": 787,
+    "spam_in_shared_clusters": 300,
+    "largest_cluster": 26
+  },
+  "split": {
+    "method": "StratifiedGroupKFold by content cluster, 60/20/20",
+    "seed": 42,
+    "test": {
+      "messages": 1019,
+      "spam": 119
+    },
+    "train": {
+      "messages": 3058,
+      "spam": 359
+    },
+    "validation": {
+      "messages": 1019,
+      "spam": 119
+    }
+  }
+}
