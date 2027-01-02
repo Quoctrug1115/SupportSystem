@@ -1,0 +1,144 @@
+# Scam warning signs, version v1.
+#
+# These rules are written by hand. They are NOT learned from the spam labels and NOT mixed into the
+# spam score.
+#
+# How to read a phrase:
+#   {name}   any entry of the list with that name, in the same language
+#   ...      up to 5 words in between, within one sentence
+#   a + b    both sides appear somewhere in the message
+#   word*    any ending: suspend* also matches suspended
+#   [link]   a detected link; also [phone], [money], [code], [number], [email]
+#
+# Case and punctuation are ignored. Vietnamese words also match when typed without accents.
+# `unless_*` lists phrases that cancel an overlapping match, such as "do not share your OTP".
+#
+# A message gets a warning when the weights of its signs add up to `warning_from`. In practice:
+#   weight 3  a strong sign, enough on its own
+#   weight 2  a link, which needs at least one more sign
+#   weight 1  a weak sign that is common in normal messages, such as the name of a bank
+version = "v1"
+warning_from = 3
+
+[lists.en]
+ask = ["send", "share", "give", "tell", "text", "reply with", "provide", "enter", "confirm", "forward", "submit", "verify", "update", "need"]
+what = ["what is", "what's", "whats"]
+not = ["not", "never", "don't", "dont", "cannot", "can't"]
+secret = ["otp", "one time password", "one time passcode", "one time code", "one time pin", "verification code", "security code", "authentication code", "login code", "access code", "pin", "pin code", "pin number", "password", "passcode", "cvv", "card number", "card details", "bank details", "account details", "login details"]
+account = ["account", "card", "sim"]
+blocked = ["suspend*", "locked", "blocked", "deactivat*", "restrict*", "terminat*", "disabled", "frozen", "closed", "on hold"]
+pay = ["send", "transfer", "wire", "pay", "deposit"]
+fee = ["fee", "fees", "gift card", "gift cards", "bitcoin", "crypto", "[money]"]
+won = ["won", "winner", "awarded", "selected", "entitled", "congratulations", "congrats", "lucky"]
+prize = ["prize", "prizes", "reward", "award", "bonus", "cash", "gift", "voucher", "vouchers", "lottery", "jackpot", "holiday", "[money]"]
+claim = ["claim", "collect", "redeem"]
+install = ["install", "download"]
+app = ["app", "apk", "application", "software"]
+family = ["mum", "mom", "dad", "grandma", "grandpa", "granny"]
+trouble = ["new number", "lost my phone", "broke my phone", "phone is broken", "dropped my phone", "need money", "in hospital", "had an accident"]
+organization = ["bank", "police", "hmrc", "irs", "tax office", "tax refund", "royal mail", "dhl", "fedex", "customs", "paypal", "amazon", "netflix", "customer service", "customer services", "customer care", "dear customer", "valued customer"]
+time = ["hours", "hour", "hrs", "h", "minutes", "mins"]
+
+[lists.vi]
+ask = ["gửi", "cung cấp", "chia sẻ", "đọc", "nhập", "báo", "cho biết", "xác nhận", "xác minh", "cập nhật", "nhắn", "chụp", "cho em xin", "cho anh xin", "cho mình xin"]
+not = ["không", "không được", "không nên", "không bao giờ", "tuyệt đối không", "đừng", "đừng bao giờ", "ko"]
+secret = ["mã otp", "otp", "mã xác nhận", "mã xác thực", "mã xác minh", "mật khẩu", "mã pin", "cvv", "số thẻ", "thông tin thẻ", "thông tin đăng nhập", "mã 6 số", "mã [number] số"]
+account = ["tài khoản", "tk", "thẻ", "sim", "thuê bao"]
+blocked = ["bị khóa", "tạm khóa", "sẽ khóa", "khóa vĩnh viễn", "phong tỏa", "bị chặn", "bị đình chỉ", "bị hạn chế", "bị thu hồi", "vô hiệu hóa", "ngừng hoạt động"]
+legal = ["lệnh bắt", "khởi tố", "truy tố", "phạt nguội", "rửa tiền", "cưỡng chế", "vi phạm pháp luật"]
+transfer = ["chuyển khoản", "chuyển tiền", "chuyển giúp", "chuyển gấp", "chuyển cho", "chuyển", "nạp tiền", "nạp"]
+destination = ["stk", "số tài khoản", "số tk"]
+fee = ["nộp phí", "đóng phí", "phí xử lý", "phí hồ sơ", "phí giải ngân", "phí bảo hiểm khoản vay", "đặt cọc", "mua thẻ cào"]
+won = ["chúc mừng", "may mắn", "được tặng", "trúng"]
+prize = ["giải thưởng", "phần thưởng", "phần quà", "món quà", "xe máy", "iphone", "voucher", "tiền mặt"]
+named_prize = ["trúng thưởng", "trúng giải", "trúng số", "giải đặc biệt", "nhận thưởng", "quà tri ân"]
+job = ["việc nhẹ", "lương cao", "cộng tác viên", "làm tại nhà", "việc làm online", "kiếm tiền online", "hưởng hoa hồng"]
+loan = ["vay nhanh", "vay vốn", "vay online", "vay tiền online", "giải ngân", "không thế chấp", "không cần thế chấp"]
+install = ["cài đặt", "cài", "tải", "tải về"]
+app = ["ứng dụng", "app", "apk", "phần mềm"]
+family = ["mẹ ơi", "bố ơi", "ba ơi", "má ơi", "bà ơi", "ông ơi", "cô ơi", "chú ơi", "bác ơi", "anh ơi", "chị ơi", "em ơi", "con đây", "bạn ơi"]
+trouble = ["hỏng điện thoại", "hư điện thoại", "mất điện thoại", "rơi điện thoại", "đổi số", "số mới", "cấp cứu", "tai nạn", "viện phí", "mượn tiền", "vay tiền", "cần tiền", "chuyển giúp", "chuyển cho con", "bị bắt"]
+organization = ["ngân hàng", "công an", "cảnh sát", "viện kiểm sát", "tòa án", "cục thuế", "chi cục thuế", "tổng cục", "cơ quan điều tra", "vneid", "bảo hiểm xã hội", "bưu điện", "bưu cục", "tổng đài", "điện lực", "csgt", "vietcombank", "techcombank", "vietinbank", "bidv", "agribank", "quý khách"]
+time = ["giờ", "h", "tiếng", "phút"]
+
+[[rules]]
+id = "otp_request"
+weight = 3
+title = { en = "Asks for a code or password", vi = "Hỏi mã OTP hoặc mật khẩu" }
+reason = { en = "No bank, shop or government office needs your OTP, PIN or password.", vi = "Không ngân hàng, cửa hàng hay cơ quan nhà nước nào cần mã OTP, mã PIN hay mật khẩu của bạn." }
+en = ["{ask} ... {secret}", "{what} ... {secret}"]
+vi = ["{ask} ... {secret}"]
+unless_en = ["{not} {ask} ... {secret}", "{not} ask ... {secret}", "{secret} [code]", "{secret} [number]", "{secret} ... is [code]", "{secret} ... is [number]"]
+unless_vi = ["{not} {ask} ... {secret}", "{not} yêu cầu ... {secret}", "{secret} [code]", "{secret} [number]", "{secret} ... là [code]", "{secret} ... là [number]"]
+
+[[rules]]
+id = "account_threat"
+weight = 3
+title = { en = "Threatens to lock an account or take legal action", vi = "Dọa khóa tài khoản hoặc xử lý pháp luật" }
+reason = { en = "Scammers use fear so that you act before you think.", vi = "Kẻ lừa đảo làm bạn sợ để bạn làm theo trước khi kịp suy nghĩ." }
+en = ["{account} ... {blocked}", "{blocked} ... {account}", "legal action", "arrest warrant", "warrant ... arrest"]
+vi = ["{account} ... {blocked}", "{blocked} ... {account}", "{legal}"]
+
+[[rules]]
+id = "money_transfer"
+weight = 3
+title = { en = "Asks for money or a fee", vi = "Yêu cầu chuyển tiền hoặc nộp phí" }
+reason = { en = "A transfer is very hard to get back. Confirm the request by calling a number you already know.", vi = "Tiền đã chuyển rất khó lấy lại. Hãy gọi vào số bạn biết từ trước để xác nhận." }
+en = ["{pay} ... {fee}", "processing fee", "release fee", "customs fee", "redelivery fee"]
+vi = ["{transfer} ... [money]", "{transfer} ... {destination}", "{fee}"]
+unless_vi = ["đã {transfer}", "{transfer} thành công", "{transfer} ... thành công"]
+
+[[rules]]
+id = "prize"
+weight = 3
+title = { en = "Promises a prize or a gift", vi = "Báo trúng thưởng hoặc tặng quà" }
+reason = { en = "You cannot win a draw you never entered.", vi = "Bạn không thể trúng một giải mà mình chưa từng tham gia." }
+en = ["{won} ... {prize}", "{won} + claim", "{claim} ... {prize}", "{prize} ... {claim}", "{prize} guaranteed", "guaranteed ... {prize}", "await* collection", "are awarded", "been awarded"]
+vi = ["{named_prize}", "{won} ... {prize}"]
+
+[[rules]]
+id = "job_loan"
+weight = 3
+title = { en = "Offers easy money or a quick loan", vi = "Mời việc nhẹ lương cao hoặc vay nhanh" }
+reason = { en = "Offers like this usually end with a deposit or a fee that you never get back.", vi = "Những lời mời này thường kết thúc bằng khoản cọc hoặc phí mà bạn không lấy lại được." }
+en = ["work from home", "earn ... [money]", "loan ... approved", "approved ... loan", "no credit check", "instant loan"]
+vi = ["{job}", "{loan}", "thu nhập ... [money]"]
+
+[[rules]]
+id = "app_install"
+weight = 3
+title = { en = "Asks you to install an app", vi = "Yêu cầu cài ứng dụng" }
+reason = { en = "An app from a message can read your codes or control your phone. Use the official app store only.", vi = "Ứng dụng gửi qua tin nhắn có thể đọc mã OTP hoặc điều khiển điện thoại. Chỉ cài từ kho ứng dụng chính thức." }
+en = ["{install} ... {app}", "anydesk", "teamviewer", "quicksupport"]
+vi = ["{install} ... {app}"]
+
+[[rules]]
+id = "family_emergency"
+weight = 3
+title = { en = "A relative or friend in sudden trouble", vi = "Người thân, bạn bè gặp chuyện gấp" }
+reason = { en = "Call the person on their old number before you help.", vi = "Hãy gọi vào số cũ của người đó trước khi giúp." }
+en = ["{family} + {trouble}"]
+vi = ["{family} + {trouble}"]
+
+[[rules]]
+id = "impersonation"
+weight = 1
+title = { en = "Mentions a bank, office or courier", vi = "Nhắc tới ngân hàng, cơ quan hoặc đơn vị giao hàng" }
+reason = { en = "Anyone can type such a name. It does not prove who sent the message.", vi = "Ai cũng có thể gõ tên đó. Nó không chứng minh được người gửi là ai." }
+en = ["{organization}"]
+vi = ["{organization}"]
+
+[[rules]]
+id = "link"
+weight = 2
+title = { en = "Contains a link", vi = "Có đường link" }
+reason = { en = "Open the official app or type the address yourself instead of following the link.", vi = "Hãy mở ứng dụng chính thức hoặc tự gõ địa chỉ thay vì bấm vào link." }
+en = ["[link]"]
+
+[[rules]]
+id = "urgency"
+weight = 1
+title = { en = "Puts you under time pressure", vi = "Thúc ép về thời gian" }
+reason = { en = "Real organizations give you time to check.", vi = "Tổ chức thật luôn cho bạn thời gian để kiểm tra." }
+en = ["urgent", "urgently", "immediately", "act now", "within [number] {time}", "last chance", "final notice", "final attempt", "expires today", "expires in"]
+vi = ["khẩn", "khẩn cấp", "gấp", "ngay lập tức", "ngay bây giờ", "trong vòng [number] {time}", "trong [number] {time}", "trước [number] {time}", "hạn chót", "sẽ hết hạn"]
