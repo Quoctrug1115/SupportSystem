@@ -22,7 +22,9 @@ class Timeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t;
-    final style = Theme.of(context).textTheme.bodySmall;
+    final style = Theme.of(context).textTheme.bodySmall!;
+    // How much larger the user wants this text. New Android versions enlarge small text more than large text.
+    final scale = MediaQuery.textScalerOf(context).scale(style.fontSize!) / style.fontSize!;
     final arrived = items.take(shown).toList();
     List<RunItem> of(Label label) => [for (final item in arrived) if (item.label == label) item];
     final series = {Label.ham: (of(Label.ham), AppColors.normal), Label.spam: (of(Label.spam), AppColors.spam)};
@@ -36,8 +38,8 @@ class Timeline extends StatelessWidget {
     );
     AxisTitles side(double interval, double size, Widget Function(double, TitleMeta) text, {String? name}) => AxisTitles(
       axisNameWidget: name == null ? null : Text(name, style: style),
-      axisNameSize: name == null ? 0 : 20,
-      sideTitles: SideTitles(showTitles: true, interval: interval, reservedSize: size, getTitlesWidget: text),
+      axisNameSize: name == null ? 0 : 20 * scale,
+      sideTitles: SideTitles(showTitles: true, interval: interval, reservedSize: size * scale, getTitlesWidget: text),
     );
 
     return Column(
@@ -55,7 +57,7 @@ class Timeline extends StatelessWidget {
           label: t.timelineMeaning(shown, items.length),
           excludeSemantics: true,
           child: SizedBox(
-            height: 230,
+            height: 186 + 44 * scale,
             child: LineChart(
               duration: Duration.zero,
               transformationConfig: const FlTransformationConfig(scaleAxis: FlScaleAxis.horizontal, maxScale: 10),
@@ -70,8 +72,8 @@ class Timeline extends StatelessWidget {
                 titlesData: FlTitlesData(
                   topTitles: const AxisTitles(),
                   rightTitles: const AxisTitles(),
-                  leftTitles: side(20, 32, (value, meta) => value < 0 || value > 100 ? const SizedBox.shrink() : SideTitleWidget(meta: meta, child: Text('${value.round()}', style: style))),
-                  bottomTitles: side(1, 24, (value, meta) => SideTitleWidget(meta: meta, child: Text(meta.formattedValue, style: style)), name: t.simulatedHours),
+                  leftTitles: side(scale > 1.4 ? 50 : 20, 32, (value, meta) => value < 0 || value > 100 ? const SizedBox.shrink() : SideTitleWidget(meta: meta, child: Text('${value.round()}', style: style))),
+                  bottomTitles: side(1, 28, (value, meta) => SideTitleWidget(meta: meta, child: Text(meta.formattedValue, style: style)), name: t.simulatedHours),
                 ),
                 rangeAnnotations: RangeAnnotations(horizontalRangeAnnotations: [HorizontalRangeAnnotation(y1: -16, y2: -3, color: AppColors.noneTint)]),
                 extraLinesData: ExtraLinesData(
