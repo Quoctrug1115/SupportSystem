@@ -1,0 +1,15 @@
+# Creates the file .env with random passwords. It needs only Docker, so it works the same on every computer:
+#   docker compose -f setup.yml run --rm setup
+name: messagesafe-setup
+
+services:
+  setup:
+    image: python:3.12-slim
+    network_mode: none
+    environment:
+      PYTHONDONTWRITEBYTECODE: 1
+    volumes:
+      - .:/project
+    working_dir: /project/backend
+    # The container works as root. On Linux, the new file must belong to the owner of the project folder.
+    command: sh -c "python -m messagesafe.api.new_env && { chown --reference=/project /project/.env 2> /dev/null; true; }"
