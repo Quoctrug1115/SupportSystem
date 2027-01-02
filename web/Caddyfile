@@ -1,0 +1,20 @@
+# The browser only talks to this address. Requests for the API are passed on, as in vite.config.ts.
+:80 {
+	encode gzip
+
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+	handle /docs* {
+		reverse_proxy api:8000
+	}
+	handle {
+		root * /srv
+		# Files in /assets get a new name when they change. Everything else must be checked on every visit,
+		# otherwise a browser could keep showing an old version after an update.
+		@checked not path /assets/*
+		header @checked Cache-Control no-cache
+		try_files {path} /index.html
+		file_server
+	}
+}
