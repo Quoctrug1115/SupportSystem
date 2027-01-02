@@ -1,5 +1,7 @@
 # API documentation
 
+*Bản tiếng Việt: [API.vi.md](API.vi.md)*
+
 The web app and the Android app use the same HTTP API. This document is for people who want to change one of the apps or
 call the API themselves. It explains how to sign in, what every function does and what the answers mean.
 
@@ -14,6 +16,7 @@ browser, also without internet. It is made from the code, so trust it if this do
 6. [Errors](#6-errors)
 7. [Rules for all functions](#7-rules-for-all-functions)
 8. [After a change in the API](#8-after-a-change-in-the-api)
+9. [Sources](#9-sources)
 
 ## 1. Addresses
 
@@ -278,7 +281,8 @@ An address that does not exist (404) and a wrong method (405) only return `detai
 - **Masking:** saved texts, notes and reasons are masked by the server, whatever the app sends.
 - **The server judges again when a case is saved.** An app cannot send a result of its own.
 - **CSV files** open correctly in Excel, also with Vietnamese text. A cell that starts with `=`, `+`, `-` or `@` gets an
-  apostrophe in front, so that Excel does not run it as a formula.
+  apostrophe in front, so that Excel does not run it as a formula. OWASP notes that Excel can remove this protection when
+  the file is saved and opened again.
 - **Nothing is cached** (`Cache-Control: no-store`), because answers can contain message text. `Server-Timing` shows how
   long the server needed.
 - **Other websites cannot use the API** from a browser, because it does not allow requests from other addresses (no CORS).
@@ -294,4 +298,21 @@ The shapes of all requests and answers are in [schemas.py](../backend/messagesaf
    every place that no longer fits.
 2. Change [models.dart](../mobile/lib/api/models.dart) for the Android app by hand.
 3. After a change to the tables, add a file in `backend/alembic/versions/` and run `make dump`.
-4. Update this document.
+4. Update this document, in both languages.
+
+## 9. Sources
+
+All pages were opened on 2 January 2027. Everything about MessageSafe itself comes from the code of the project.
+
+| Source | Used for |
+|---|---|
+| [Features](https://fastapi.tiangolo.com/features/), FastAPI | The live version of this document is made from the code |
+| [RFC 9700, section 4.14](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14), IETF | Section 3: a refresh token works once, and a second use shows that it was copied |
+| [Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html), OWASP | Section 3: the block after wrong passwords. Section 6: the same answer for a wrong name and a wrong password |
+| [Set-Cookie](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie), MDN | Section 3: a cookie that scripts cannot read |
+| [Logistic regression](https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression), scikit-learn | Section 5: from the sum of the weights to the probability |
+| [String in JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String), MDN, and [String in Dart](https://api.dart.dev/dart-core/String-class.html) | Section 5: positions are counted in UTF-16 |
+| [Machine Learning with a Reject Option: A survey](https://arxiv.org/abs/2107.11277), Hendrickx and others, 2021 | Section 5: two thresholds, and the cost of handing a case to a person |
+| [CSV Injection](https://owasp.org/www-community/attacks/CSV_Injection), OWASP | Section 7: cells that Excel would run as a formula |
+| [Cache-Control](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control), MDN | Section 7: `no-store` |
+| [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS), MDN | Section 7: browsers keep other websites from calling the API |
