@@ -32,6 +32,7 @@ from . import new_env, seed
 from .settings import Settings, get_settings
 
 WEB = ROOT / "web"
+HEADERS = WEB / "headers.json"
 DATA = ROOT / "local-data"
 DATABASE = DATA / "database"
 DATABASE_LOG = DATA / "database.log"
@@ -242,6 +243,7 @@ def with_web_app(api: ASGIApp) -> ASGIApp:
         mimetypes.add_type(kind, ending)
     web_app = WebApp(directory=WEB_APP)
     web_app.all_directories.append(CERTIFICATE)
+    web_app.safe = json.loads(HEADERS.read_text(encoding="utf-8"))
 
     async def app(scope: Scope, receive: Receive, send: Send) -> None:
         for_api = scope["type"] == "lifespan" or scope["path"].startswith(("/api/", "/docs"))
@@ -251,16 +253,20 @@ def with_web_app(api: ASGIApp) -> ASGIApp:
 
 
 class WebApp(StaticFiles):
+    safe: dict[str, str]  # what a browser may do with these files, explained in web/Caddyfile
+
     async def get_response(self, path: str, scope: Scope) -> Response:
         asset = Path(path).parts[:1] == ("assets",)
         try:
             response = await super().get_response(path, scope)
         except HTTPException as error:
             if asset or error.status_code != 404:
-                return Response(status_code=error.status_code)
-            response = await super().get_response("index.html", scope)  # a page such as /privacy has no file
+                response = Response(status_code=error.status_code)
+            else:
+                response = await super().get_response("index.html", scope)  # a page such as /privacy has no file
         if not asset:  # files in assets get a new name when they change, a browser must check all others on every visit
             response.headers["Cache-Control"] = "no-cache"
+        response.headers.update(self.safe)
         return response
 
 
