@@ -58,7 +58,7 @@ class Analyzer:
     @classmethod
     def load(cls, version: str = "v1") -> "Analyzer":
         folder = ARTIFACTS_DIR / version
-        metrics = json.loads((folder / "metrics.json").read_text())
+        metrics = json.loads((folder / "metrics.json").read_text(encoding="utf-8"))
         models = {key: LinearTextModel.load(folder / f"{key}.json") for key in metrics["labels"]}
         return cls(models, metrics["default_model"], RuleSet.load(), metrics["thresholds"]["low"], metrics["thresholds"]["high"])
 
@@ -94,7 +94,7 @@ class Analyzer:
 @lru_cache
 def recommendation_texts() -> dict:
     """Title and advice for every recommendation, in English and Vietnamese."""
-    return tomllib.loads((RESOURCES / "recommendations.toml").read_text())
+    return tomllib.loads((RESOURCES / "recommendations.toml").read_text(encoding="utf-8"))
 
 
 LEVELS = {"low": "Low", "uncertain": "Uncertain", "high": "High", "insufficient": "Not enough evidence"}
