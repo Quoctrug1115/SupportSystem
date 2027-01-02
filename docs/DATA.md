@@ -1,11 +1,13 @@
 # Data documentation
 
+*Bản tiếng Việt: [DATA.vi.md](DATA.vi.md)*
+
 This document describes the data of MessageSafe: where the messages come from, what was wrong with them, how they were
 prepared, which files and tables hold them, and what they cannot tell us.
 
 **In short:** the spam model learns from 5,574 public English text messages. Without duplicates, 5,096 are left. They are
 split into three parts so that no part contains a near copy of a message from another part. The scam warnings do not learn
-from data. They are hand-written rules, because the public data has no scam labels.
+from data. They are hand-written rules, because this public data has no scam labels.
 
 1. [Source](#1-source)
 2. [What we found in the raw file](#2-what-we-found-in-the-raw-file)
@@ -18,6 +20,7 @@ from data. They are hand-written rules, because the public data has no scam labe
 9. [Database](#9-database)
 10. [Versions, and how to make the data again](#10-versions-and-how-to-make-the-data-again)
 11. [Limits](#11-limits)
+12. [Sources](#12-sources)
 
 ## 1. Source
 
@@ -205,8 +208,8 @@ mark **DEMO** in the app and are **never used to measure anything**.
 | S15 | Easy job with high pay, in Vietnamese | Made up | |
 | S16 | Fake police threat, in Vietnamese | Made up | |
 
-The made-up messages use phone and account numbers made of zeros and addresses under `example.com`, which belong to
-nobody. Nothing in MessageSafe sends a message, calls a number or opens a link.
+The made-up messages use `0900 000 000` and `0000000000` in place of phone and account numbers, and addresses under
+`example.com`, a name that is reserved for examples. Nothing in MessageSafe sends a message, calls a number or opens a link.
 
 ## 8. Vietnamese messages
 
@@ -366,9 +369,30 @@ The same commands always give the same messages, groups, parts and scores. Only 
   STOP", did not exist and can get a high spam score.
 - **Two regions.** Ham comes mostly from students in Singapore and spam mostly from the United Kingdom. The model may
   partly tell these two apart instead of ham and spam.
-- **English only.** Other languages get no spam score, only the scam warnings. These know English and Vietnamese.
+- **English only.** Other languages get no spam score, only the scam warnings. These know English and Vietnamese. A
+  [paper from 2016](https://arxiv.org/abs/1705.04003) describes 6,599 Vietnamese messages with spam labels. We have not
+  used them.
 - **No scam labels.** We can say how often the rules warn about a normal message, 1 in 900 in the test part, but not how
-  many scams they find.
+  many scams they find. Another public collection has such labels:
+  [5,971 English messages](https://data.mendeley.com/datasets/f45bkkt8pr/1), 638 of them scams. We have not used it.
 - **Small test.** 119 spam messages, and 26 of them are versions of one text. We therefore report 95% intervals that
   treat a whole group as one observation. For Macro-F1, the interval of the default model is 0.929 to 0.980.
 - **Masks are not perfect.** Names and home addresses stay in a saved text.
+
+## 12. Sources
+
+All pages were opened on 2 January 2027. We calculated the counts and results in this document ourselves, with `make data`,
+`make train` and `make studies`.
+
+| Source | Used for |
+|---|---|
+| [SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection), UCI Machine Learning Repository, 2011 | Section 1: authors, license, citation. The file `readme` in the download names the four places |
+| [pandas.read_csv](https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html), pandas | Section 2: how quotation marks are read |
+| [StratifiedGroupKFold](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedGroupKFold.html), scikit-learn | Section 5: a split that keeps groups together and the share of spam equal |
+| [Probability calibration](https://scikit-learn.org/stable/modules/calibration.html), scikit-learn | Sections 5 and 6: what a calibrated probability means |
+| [f1_score](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.f1_score.html), scikit-learn | Section 2: Macro-F1 is the average of both kinds of messages, however rare spam is |
+| [Example domains](https://www.iana.org/help/example-domains), IANA | Section 7: `example.com` is reserved for examples |
+| [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html), OWASP | Section 9: Argon2 for passwords |
+| [Skills for recognizing and preventing online scams](https://tuphap.hatinh.gov.vn/storage/files/1/5KYNANGPHONGTRANHLDTT_FN-600%20%281%29.pdf) (in Vietnamese), Authority of Information Security of Vietnam, 2024 | Section 8: for comparison. This handbook describes the same tricks as our scam types |
+| [Content-based Approach for Vietnamese Spam SMS Filtering](https://arxiv.org/abs/1705.04003), Pham and Le-Hong, 2016 | Section 11: Vietnamese messages with spam labels |
+| [SMS Phishing Dataset](https://data.mendeley.com/datasets/f45bkkt8pr/1), Mishra and Soni, 2022 | Section 11: English messages with scam labels |
