@@ -24,7 +24,7 @@ change ⬜ to ✅.
 | 5. Android app | Home, Cases, Replay, Profile, Case review | ✅ Done, not yet tried on a real phone | ⬜ |
 | 6. Release and measurements | Runs with and without Docker, HTTPS, response times, database file | 🔶 11 of 13 tasks done, the other two need the team | ⬜ |
 | 7. Extras | Vietnamese test messages, Vietnamese interface, Transformer | ⬜ To do, only after part 6 | ⬜ |
-| 8. Documents and videos | Report, documentation, test scenarios, two videos | ⬜ To do | ⬜ |
+| 8. Documents and videos | Report, documentation, test scenarios, demo script, two videos | 🔶 4 of 7 done | ⬜ |
 
 ## 2. How to check the finished parts
 
@@ -107,6 +107,14 @@ Stop `make dev` and start the system in Docker: `docker compose up -d --build --
 | ⬜ | `docker compose stop`, install uv as described in [part 3 of the guide](RUN_GUIDE.md#3-without-docker), then `uv run start.py` | `MessageSafe is running`. The web app and the app work as before, with an empty list of saved cases. `Ctrl + C` stops everything |
 | ⬜ | `make measure`, with nothing else running | `Same seed: 15 settings, each run 5 times, always gave the same result for every message`. On the main developer's laptop, 95% of the API calls took less than 0.1 seconds, and 95% of the pages less than about 0.5 seconds |
 
+### Part 8. Documents
+
+| Checked | Do this | You should see |
+|---|---|---|
+| ⬜ | Start from zero and go through the [demo script](DEMO_SCRIPT.md) | Every number is as written. It takes about 11 minutes |
+| ⬜ | Run the commands in [part 2 of the API documentation](API.md#2-a-first-try) | The last answer contains `"needs_review":10` |
+| ⬜ | Do the scenarios S1 to S10 and C1 to C6 in the [test scenarios](TEST_SCENARIOS.md#2-scenarios) | The results in the third column |
+
 ## 3. What is left
 
 ### Part 6. Release and measurements, until Sunday evening
@@ -142,10 +150,11 @@ If time runs short, drop them from the bottom.
 | Status | Deliverable | Who |
 |---|---|---|
 | ⬜ | Word report. First ask the lecturer about its language and template | Main developer |
-| ⬜ | Data documentation | Main developer |
-| ⬜ | API documentation. The live version is ready at <http://localhost:8000/docs> | Main developer |
-| ⬜ | Test scenarios and demo script | Main developer |
-| ⬜ | Timed tasks: 3 to 5 people do 3 tasks on web and phone | Other members |
+| ✅ | [Data documentation](DATA.md) | Main developer |
+| ✅ | [API documentation](API.md). The live version is at <http://localhost:8000/docs> | Main developer |
+| ✅ | [Test scenarios](TEST_SCENARIOS.md) | Main developer |
+| ✅ | [Demo script](DEMO_SCRIPT.md), with likely questions and answers | Main developer |
+| ⬜ | Timed tasks: 3 to 5 people do 3 tasks on web and phone. [Instructions and empty table](TEST_SCENARIOS.md#4-timed-tasks) | Other members |
 | ⬜ | Installation video and user guide video | Main developer writes the scripts, other members record |
 
 ## 4. Who does what, and when
@@ -178,6 +187,7 @@ If time runs short, drop them from the bottom.
 | TLS | <https://localhost:8443>, **Profile** in the app | ✅ |
 | API and render times, reproducibility | `make measure` | ✅ |
 | Database | [database/](../database/README.md) | ✅ |
-| Time to complete tasks on web and mobile | Timed tasks | ⬜ Part 8 |
-| Data documentation, API documentation, test scenarios, Word report, two videos | Documents | ⬜ Part 8 |
+| Time to complete tasks on web and mobile | [Timed tasks](TEST_SCENARIOS.md#4-timed-tasks) | ⬜ Part 8 |
+| Data documentation, API documentation, test scenarios | [Data](DATA.md), [API](API.md), [tests](TEST_SCENARIOS.md) | ✅ |
+| Word report, two videos | Documents | ⬜ Part 8 |
 | Optional: Transformer, results by language and scam type | Extras | ⬜ Part 7 |
