@@ -103,7 +103,7 @@ def test_evidence_points_at_the_words():
 
 
 def test_rule_file_is_complete():
-    data = tomllib.loads((RESOURCES / "ruleset_v1.toml").read_text())
+    data = tomllib.loads((RESOURCES / "ruleset_v1.toml").read_text(encoding="utf-8"))
     assert len({r["id"] for r in data["rules"]}) == len(data["rules"]) == 10
     for rule in data["rules"]:
         assert rule["weight"] in (1, 2, 3)
