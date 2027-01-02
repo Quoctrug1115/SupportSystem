@@ -7,6 +7,18 @@
 	}
 }
 
+# What a browser may do with the files of the web app: only run its own code, and never show it inside another site.
+# The values are in headers.json, and a test compares both. The API sends its own headers.
+(safe) {
+	header {
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "same-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+}
+
 (app) {
 	encode gzip
 
@@ -17,11 +29,13 @@
 		reverse_proxy api:8000
 	}
 	handle /certificate.* {
+		import safe
 		root * /certs/public
 		header Cache-Control no-cache
 		file_server
 	}
 	handle {
+		import safe
 		root * /srv
 		# Files in /assets get a new name when they change. Everything else must be checked on every visit,
 		# otherwise a browser could keep showing an old version after an update.
