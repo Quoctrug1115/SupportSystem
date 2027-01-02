@@ -1,5 +1,7 @@
 # Test scenarios
 
+*Bản tiếng Việt: [TEST_SCENARIOS.vi.md](TEST_SCENARIOS.vi.md)*
+
 This document lists what was tested in MessageSafe, how to repeat it, and what the team still has to try. Parts 2, 3 and 4
 need no programming knowledge. Start MessageSafe first, as described in the [run guide](RUN_GUIDE.md).
 
@@ -8,6 +10,7 @@ need no programming knowledge. Start MessageSafe first, as described in the [run
 3. [Devices that still have to be tried](#3-devices-that-still-have-to-be-tried)
 4. [Timed tasks](#4-timed-tasks)
 5. [What these tests do not show](#5-what-these-tests-do-not-show)
+6. [Sources](#6-sources)
 
 ## 1. How MessageSafe is tested
 
@@ -167,6 +170,9 @@ between. The second number means that 95% of the calls were at least this fast.
 | Suggest thresholds | 36 ms | 40 ms | Press **Run simulation** | 192 ms | 260 ms |
 | Sign in | 79 ms | 92 ms | | | |
 
+For comparison: an answer within 0.1 seconds feels immediate, and within 1 second it does not interrupt the thoughts of the
+user. All API calls are below the first limit, and everything in the web app is below the second.
+
 Signing in is slow on purpose, because checking a password must take time. All numbers are in
 [measurements.json](../artifacts/measurements/measurements.json). The same file shows that 15 settings, each run five times,
 always gave the same result for every message.
@@ -211,6 +217,7 @@ answer.
 | 3. Try another setting | "In the simulation, a message should count as high only from 99. How many messages does a person have to review then?" | "In the replay, a message should count as high only from 99. How many messages change?" | Web app: 10. Android app: 3 |
 
 - Do not help. If the person asks, say "What would you try?". After 3 minutes, stop and go on with the next task.
+- You may translate an English word on the screen, because this is not a test of English. Write the word down.
 - At the end, ask: "A message has a high spam score and no scam warning. Does the system say that it is a scam?" The right
   answer is no.
 
@@ -226,12 +233,28 @@ answer.
 | **Median** | | | | | | | | | |
 
 For the report: the median of each task, how many people finished it, and the most frequent difficulty. With 3 to 5 people,
-the numbers show problems, but they prove nothing about all users.
+the numbers show problems, but they prove nothing about all users. Reliable numbers need at least 20 people.
 
 ## 5. What these tests do not show
 
-- **How many real scams the rules find.** The public data has no scam labels. This needs the Vietnamese messages that the
+- **How many real scams the rules find.** This public data has no scam labels. This needs the Vietnamese messages that the
   team collects ([data documentation](DATA.md#8-vietnamese-messages)). S10 is an example that they miss.
 - **How good the model is on messages of today.** The data was published in 2011. S9 is an example of a mistake.
 - **How the system behaves with many users at the same time.** It was measured with one user on one computer.
 - **Whether everything works on real phones, Windows and macOS.** See part 3.
+
+## 6. Sources
+
+All pages were opened on 2 January 2027. We measured the results and times in this document ourselves.
+
+| Source | Used for |
+|---|---|
+| [Browsers](https://playwright.dev/docs/browsers), Playwright | Part 1: the WebKit of Playwright is very close to Safari but not the same, so the real Safari still has to be tried |
+| [Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html), OWASP | A1 and A2: the same answer for a wrong name and a wrong password, and a block after several wrong ones |
+| [RFC 9700, section 4.14](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14), IETF | A8: a second use shows that a token was copied |
+| [Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP), MDN | P5: what the headers prevent |
+| [Understanding Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html), W3C | F2: text must stay complete and readable up to 200% |
+| [Response Times: The 3 Important Limits](https://www.nngroup.com/articles/response-times-3-important-limits/), Nielsen Norman Group | T: the limits of 0.1 and 1 second |
+| [Why You Only Need to Test with 5 Users](https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/), Nielsen Norman Group | Part 4: a few people already show most of the problems |
+| [How Many Test Users in a Usability Study?](https://www.nngroup.com/articles/how-many-test-users/), Nielsen Norman Group | Part 4: reliable numbers need at least 20 people |
+| [Between-Subjects vs. Within-Subjects Study Design](https://www.nngroup.com/articles/between-within-subjects/), Nielsen Norman Group | Part 4: why the order of web app and phone changes |
