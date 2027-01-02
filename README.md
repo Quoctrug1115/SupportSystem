@@ -9,10 +9,10 @@ signs it contains**. It never concludes that a message is a scam, and it never r
 | Document | What is in it |
 |---|---|
 | [Run guide](docs/RUN_GUIDE.md) ([tiếng Việt](docs/RUN_GUIDE.vi.md)) | How to start MessageSafe on Windows, macOS or Linux, and the Android app |
-| [Data](docs/DATA.md) | Where the messages come from, how they were prepared, files, database |
-| [API](docs/API.md) | All functions of the API, sign-in, errors |
-| [Test scenarios](docs/TEST_SCENARIOS.md) | What was tested, how to repeat it, timed tasks |
-| [Demo script](docs/DEMO_SCRIPT.md) | The presentation step by step, likely questions and answers |
+| [Data](docs/DATA.md) ([tiếng Việt](docs/DATA.vi.md)) | Where the messages come from, how they were prepared, files, database |
+| [API](docs/API.md) ([tiếng Việt](docs/API.vi.md)) | All functions of the API, sign-in, errors |
+| [Test scenarios](docs/TEST_SCENARIOS.md) ([tiếng Việt](docs/TEST_SCENARIOS.vi.md)) | What was tested, how to repeat it, timed tasks |
+| [Demo script](docs/DEMO_SCRIPT.md) ([tiếng Việt](docs/DEMO_SCRIPT.vi.md)) | The presentation step by step, likely questions and answers |
 | [Plan](docs/PLAN.md) | What is finished, how to check it, what is left |
 
 ## Run the system
