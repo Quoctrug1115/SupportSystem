@@ -25,7 +25,50 @@ Future<void> open(WidgetTester tester, FakeServer server) async {
   await tester.pumpAndSettle();
 }
 
+/// Answers the question about the certificate without a network.
+class ApiWithCertificate extends Api {
+  ApiWithCertificate({required super.client});
+
+  @override
+  Future<String?> certificateToConfirm(String address) async => switch (address) {
+    'https://localhost:8443' => 'E4ACD315B5830BE288C4421A45B3FBE0712453470A23C4510D5F5F0EE6141538',
+    _ => throw const ApiError('offline'),
+  };
+}
+
 void main() {
+  testWidgets('the user compares the code of an unknown certificate before the app uses the server', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final api = ApiWithCertificate(client: FakeServer().client)..start();
+    await tester.pumpWidget(MessageSafeApp(api));
+    await tester.pumpAndSettle();
+    Future<void> enter(String address) async {
+      await tester.enterText(find.byType(TextField).last, address);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(find.text('Change'));
+    await tester.pumpAndSettle();
+    await enter('http://192.168.1.5:8000');
+    expect(find.text('This address does not start with https.'), findsOneWidget);
+    await enter('https://localhost:1');
+    expect(find.textContaining('The server cannot be reached'), findsOneWidget);
+    await enter('https://localhost:8443');
+    expect(find.text('E4AC D315 B583 0BE2 88C4'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(api.server, Api.defaultServer);
+
+    await tester.tap(find.text('Change'));
+    await tester.pumpAndSettle();
+    await enter('https://localhost:8443');
+    await tester.tap(find.text('It is the same'));
+    await tester.pumpAndSettle();
+    expect(find.text('Server: https://localhost:8443'), findsOneWidget);
+    expect((await const FlutterSecureStorage().readAll())['certificate'], startsWith('E4ACD315B5830BE2'));
+  });
+
   testWidgets('the review list starts with what needs attention and can be filtered', (tester) async {
     await open(tester, FakeServer(demo()));
     expect(find.text('Check a message'), findsOneWidget);
