@@ -46,16 +46,25 @@ def test_the_web_app_and_the_api_share_one_address():
     (local.CERTIFICATE / "certificate.json").write_text("{}")
     mimetypes.add_type("text/plain", ".js")  # as some programs leave it on Windows
     browser = TestClient(local.with_web_app(PlainTextResponse("the API")))
+    safe = json.loads(local.HEADERS.read_text(encoding="utf-8"))
 
     for page in ("/", "/privacy", "/model-lab/results"):
         answer = browser.get(page)
         assert (answer.text, answer.headers["cache-control"]) == ("the web app", "no-cache")
+        assert {name: answer.headers[name] for name in safe} == safe
     script = browser.get("/assets/app.js")
     assert script.headers["content-type"].startswith("text/javascript") and "cache-control" not in script.headers
     assert browser.get("/assets/old.js").status_code == 404
     assert browser.get("/certificate.json").json() == {}
     assert browser.get("/api/v1/health").text == browser.get("/docs").text == "the API"
     assert browser.post("/privacy").status_code == 405
+
+
+def test_the_web_server_in_docker_sends_the_same_headers():
+    caddyfile = (ROOT / "web" / "Caddyfile").read_text(encoding="utf-8")
+    sent = dict(re.findall(r'^\t\t([\w-]+) "(.+)"$', caddyfile.split("(safe) {")[1].split("\n}")[0], re.MULTILINE))
+    assert sent == json.loads(local.HEADERS.read_text(encoding="utf-8"))
+    assert caddyfile.count("import safe") == caddyfile.count("file_server") == 2  # for everything that Caddy serves itself
 
 
 def test_the_web_app_is_built_only_after_a_change(monkeypatch):
