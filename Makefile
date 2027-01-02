@@ -9,8 +9,8 @@ ADB ?= $(firstword $(wildcard $(HOME)/Android/Sdk/platform-tools/adb $(HOME)/Lib
 GROUPED := $(if $(filter output-sync,$(.FEATURES)),-O)
 APK_DIR := build/app/outputs/flutter-apk
 
-.PHONY: help setup data train studies rules scenarios analyze env postgres db api web dev types apk phone \
-	test test-core test-api test-web test-mobile e2e e2e-mobile
+.PHONY: help setup data train studies rules scenarios analyze env postgres db dump api web dev types apk phone \
+	test test-core test-api test-web test-mobile e2e measure e2e-mobile
 
 help:            ## List the commands
 	@awk -F ':[^#]*## ' '/^[a-z0-9-]+:.*## / { printf "%-12s%s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -51,6 +51,9 @@ postgres: env
 db: postgres     ## Start PostgreSQL, create the tables, load the data
 	$(PY) -m messagesafe.api.seed
 
+dump: postgres   ## Write the database file for the hand-in, database/messagesafe.sql
+	$(PY) -m messagesafe.api.dump
+
 api:             ## Run the API at http://localhost:8000/docs
 	$(PY) -m uvicorn messagesafe.api.main:app --port 8000 --reload --reload-dir backend/messagesafe
 
@@ -70,6 +73,7 @@ apk:             ## Build the Android app (not while an emulator is running: mem
 phone:           ## Install and open the app on a phone connected by USB, or an emulator
 	$(ADB) install -r mobile/$(APK_DIR)/app-release.apk
 	$(ADB) reverse tcp:8000 tcp:8000
+	$(ADB) reverse tcp:8443 tcp:8443
 	$(ADB) shell am start -n app.messagesafe/.MainActivity
 
 # --- Tests ---
@@ -91,6 +95,9 @@ test-mobile:
 
 e2e: postgres    ## Test the web app in Chrome, with its own database
 	cd web && npm run -s e2e
+
+measure: postgres ## Measure response times, and that a seed always gives the same result (1 minute)
+	cd web && npm run -s measure
 
 e2e-mobile: postgres ## Test the Android app on a phone or emulator, with its own database
 	cd mobile && flutter build apk --debug -t integration_test/app_test.dart
