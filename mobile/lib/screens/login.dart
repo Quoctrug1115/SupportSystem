@@ -125,8 +125,11 @@ class _ServerDialog extends StatefulWidget {
 }
 
 class _ServerDialogState extends State<_ServerDialog> {
-  late final _address = TextEditingController(text: widget.server);
-  bool _unsafe = false;
+  // All text is selected, so that typing replaces the old address.
+  late final _address = TextEditingController(text: widget.server)..selection = TextSelection(baseOffset: 0, extentOffset: widget.server.length);
+  String? _problem;
+  String? _certificate; // the user compares its code
+  bool _busy = false;
 
   @override
   void dispose() {
@@ -135,28 +138,62 @@ class _ServerDialogState extends State<_ServerDialog> {
   }
 
   Future<void> _save() async {
+    final t = context.read<LanguageSettings>().texts;
     final address = _address.text.trim();
-    if (!Api.isSafeServer(address)) return setState(() => _unsafe = true);
-    await context.read<Api>().changeServer(address);
+    if (!Api.isSafeServer(address)) return setState(() => _problem = t.serverUnsafe);
+    setState(() {
+      _busy = true;
+      _problem = null;
+    });
+    try {
+      final certificate = await context.read<Api>().certificateToConfirm(address);
+      if (certificate == null) return await _finish();
+      if (mounted) setState(() => _certificate = certificate);
+    } on ApiError catch (error) {
+      if (mounted) setState(() => _problem = t.problem(error));
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _finish() async {
+    if (!mounted) return;
+    await context.read<Api>().changeServer(_address.text.trim(), certificate: _certificate);
     if (mounted) Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.t;
+    final style = Theme.of(context).textTheme;
+    final certificate = _certificate;
     return AlertDialog(
       backgroundColor: Colors.white,
-      title: Text(t.serverTitle, style: Theme.of(context).textTheme.titleLarge),
-      content: TextField(
-        controller: _address,
-        keyboardType: TextInputType.url,
-        autocorrect: false,
-        decoration: InputDecoration(helperText: t.serverHelp, helperMaxLines: 3, errorText: _unsafe ? t.serverUnsafe : null, errorMaxLines: 3),
-      ),
+      title: Text(certificate == null ? t.serverTitle : t.certificateTitle, style: style.titleLarge),
+      content: certificate == null
+          ? TextField(
+              controller: _address,
+              autofocus: true,
+              keyboardType: TextInputType.url,
+              autocorrect: false,
+              decoration: InputDecoration(helperText: t.serverHelp, helperMaxLines: 3, errorText: _problem, errorMaxLines: 3),
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(t.certificateText),
+                const SizedBox(height: 14),
+                FittedBox(child: Text(certificateCode(certificate), style: style.titleLarge)), // always on one line
+              ],
+            ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(t.cancel)),
-        TextButton(onPressed: _save, child: Text(t.save)),
+        if (certificate == null) TextButton(onPressed: _busy ? null : _save, child: Text(t.save)) else TextButton(onPressed: _finish, child: Text(t.certificateSame)),
       ],
     );
   }
 }
+
+/// The beginning of the certificate's SHA-256 in groups of four, written exactly as on the Privacy page of the web app.
+/// 20 characters are short enough to compare and too many for somebody to make a second certificate that fits.
+String certificateCode(String sha256) => [for (var i = 0; i < 20; i += 4) sha256.substring(i, i + 4)].join(' ');
