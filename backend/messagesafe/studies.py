@@ -43,7 +43,7 @@ def _arrays(frame):
 
 
 def main() -> None:
-    metrics = json.loads((ARTIFACTS_DIR / MODEL_VERSION / "metrics.json").read_text())
+    metrics = json.loads((ARTIFACTS_DIR / MODEL_VERSION / "metrics.json").read_text(encoding="utf-8"))
     search = metrics["cross_validation"]["logreg"]
     params = search["grid"][search["best"]]["params"]
 
@@ -70,7 +70,7 @@ def main() -> None:
             for metric in ("macro_f1", "precision", "recall", "fpr")
         }
     (ARTIFACTS_DIR / "studies").mkdir(parents=True, exist_ok=True)
-    (ARTIFACTS_DIR / "studies" / "phase1.json").write_text(json.dumps(report, indent=1) + "\n")
+    (ARTIFACTS_DIR / "studies" / "phase1.json").write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
 
     titles = {"split": "1. Split method (all 5,572 non-empty messages)", "threshold": "2. Clustering threshold (deduplicated messages)", "features": "3. Features (training set only)"}
     for study, variants in report["studies"].items():
